@@ -1,7 +1,7 @@
 {
   "study_id": "dense-page-hierarchy-12",
   "review_state": "PASS",
-  "review_scope": "Author-run three-loop review: declared sizes and rendered pages from 12 dense pages, one design test page with a flat baseline and a stress variant, one English transfer page built from the packaged skill. Not independent or blind; no reader test.",
+  "review_scope": "Author-run three-loop review: declared sizes and rendered pages from 12 dense pages; design and transfer pages rebuilt at full density after the user judged the first versions too sparse. Not independent or blind; no reader test.",
   "loops": {
     "distillation": "accepted",
     "design": "accepted (HTML page, 16:9 render)",
@@ -18,7 +18,8 @@
     "Renders use substituted fonts",
     "Attention order inferred, not tested with readers",
     "Many pages share templates; numbers are not rules",
-    "Transfer run by the author who built the design test"
+    "Transfer run by the author who built the design test",
+    "Density target derived from declared character counts and shape extents, not reader tests"
   ],
   "claims": [
     {
@@ -69,6 +70,14 @@
       "source_review": "verified",
       "design_review": "passed",
       "feedback_review": "passed"
+    },
+    {
+      "id": "h-density-target",
+      "section": "8 density target",
+      "source_review": "declared",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "note": "Character counts are Chinese-only; transfer showed height is the portable target."
     }
   ]
 }

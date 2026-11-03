@@ -103,6 +103,33 @@ to scan but stated no conclusion, under a topic title. That suits a lookup page 
 an appendix. A page meant to persuade needs at least the claim pyramid of
 section 1.
 
+## 8. Set a density target before building
+
+Hierarchy is how a dense page stays readable; it is not a reason to leave space.
+On the ten dense pages, declared text ran 442-1,081 characters (median about
+714), and content ran from about 12-16% to 93-100% of the page height.
+
+In our own application test, a page that followed sections 1-7 but held one
+phrase per cell carried about 300 characters and left its lower third empty. The
+user judged it too sparse, and the review had no density criterion to catch it.
+The redo reached about 940 characters and 90% of the height by adding
+substance, not filler: numbered causes with their evidence, status tags on
+measures, owners and dates on next steps, a monthly mini-chart row, spent versus
+pending money, and a definitions box.
+
+- Put the target in the brief: characters and share of height used, taken from
+  comparable references. Check both on the render. The character counts come
+  from Chinese pages and do not carry over to other scripts: an English test page
+  at about 430 words still filled only about 78% of the height, and reached 91%
+  at about 470 words only after two rows of real data were added. For other
+  scripts, lead with the height target and calibrate words on a reference.
+- Build density inside cells: numbered items, inline sub-tables, status tags,
+  small charts. One phrase per cell caps the page whatever the layout.
+- Keep spacing tight: at 1280 px wide, about 4-10 px cell padding and a line
+  height near 1.35-1.4, with body text still at 11-12 pt.
+- Empty space on a self-read page is a finding to explain, not a retained
+  tradeoff by default.
+
 ## Checks before delivery
 
 1. Do the title and block headers alone give the argument?
@@ -111,3 +138,4 @@ section 1.
 4. What are the one or two grouping devices, and does anything compete with them?
 5. Where does the eye start, and where does each row or block end?
 6. Does any cell wrap a number, overlap a neighbour or break a label?
+7. Does the page meet its density target with substance rather than filler?
