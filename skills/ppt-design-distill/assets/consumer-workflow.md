@@ -44,8 +44,8 @@ Actual reference artifacts are listed in the profile and copied under
 Starter defaults and catalog suggestions are proposals, not learned brand facts.
 
 For density, titles or navigation, `references/lessons/presentation-corpus-lessons.md`
-provide historical candidates with an unfinished recovery status. Test them on
-current content; do not present them as a completed corpus LOOP.
+provide candidates that passed an author-run review on two test decks. Test them
+on current content; that review does not validate your deck.
 
 ## Finish and sharing
 

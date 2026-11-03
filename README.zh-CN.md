@@ -89,7 +89,7 @@ cd Hola-Design
 
 每个场景现在从简短的任务契约和[执行导航](skills/ui-design-distill/references/loop/execution.md)开始，区分蒸馏参考、应用已有 skill、修复产物与维护 skill。导航明确所需证据、推进条件和未完成状态，场景资料按需读取；创意选择仍由任务意图与实际效果决定。
 
-[演示文稿语料状态](skills/ppt-design-distill/references/lessons/presentation-corpus-status.json)明确将历史上跳过 LOOP 的学习标为 **UNVERIFIED**。材料保全与统计复算，不等于设计质量或迁移验证通过。
+[演示文稿语料状态](skills/ppt-design-distill/references/lessons/presentation-corpus-status.json)记录了作者自测的三循环 **PASS**：重新核对源页面，再用两份虚构内容的测试稿完成设计与反馈复核。它不是独立评审，也未经真实观众检验。
 
 ## 工具与环境
 

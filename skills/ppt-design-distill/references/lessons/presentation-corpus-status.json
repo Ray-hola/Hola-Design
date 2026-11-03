@@ -1,8 +1,8 @@
 {
   "corpus_id": "business-presentations-34",
-  "review_state": "UNVERIFIED",
+  "review_state": "PASS",
   "historical_loop": "not_run",
-  "recovery": "new private profile and journal initialized; no retrospective acceptance",
+  "recovery": "Historical notes kept as-is; a new distillation pass reinspected pages and corrected claims. It does not retroactively validate the old study.",
   "inventory": {
     "pptx": 26,
     "pdf": 8,
@@ -12,95 +12,194 @@
   "verified_scope": [
     "Original inventory and saved source hashes checked",
     "Private backup copies verified",
-    "Three historical statistics scripts rerun; declarations only"
+    "Three historical statistics scripts rerun; declarations only",
+    "About 75 rendered pages from all 34 sources inspected and mapped to lesson claims",
+    "Design test: 7-page self-read pre-read plus a 3-page short version; feedback test: 8-page live talk built from the package alone"
   ],
   "limitations": [
-    "No new page-level visual verification in this recovery",
-    "Historical notes are inconsistent and do not constitute a journal",
+    "Targeted page sample, not exhaustive; contact sheets show structure only",
     "Fonts substituted; hidden slides omitted; animation not played",
-    "No design or new-task feedback acceptance",
-    "Upper-middle text statistic excludes tables; source-footer counts are shape matches, not page coverage"
+    "Upper-middle text statistic excludes tables; source-footer counts are shape matches, not page coverage",
+    "Evaluator is the author; transfer is not independently tested",
+    "Test decks are HTML storyboards; native PPTX editability and animation untested"
   ],
   "claims": [
     {
       "id": "corpus-lesson-01",
       "section": "reading situation and density",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-p04-p011",
+        "pg-d24-p002",
+        "pg-d09-p012",
+        "pg-d10-p020",
+        "pg-p08-p004",
+        "pg-d08-p004"
+      ],
+      "note": "Live/self-read density contrast seen on pages; counts remain file declarations."
     },
     {
       "id": "corpus-lesson-02",
       "section": "title system",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-d08-p004",
+        "pg-p01-p015",
+        "pg-d11-p002",
+        "pg-p05-p005",
+        "pg-p05-p003",
+        "pg-d18-p015"
+      ],
+      "note": "Forms confirmed; label: claim added; decks mix forms; title clipping not attributed to sources."
     },
     {
       "id": "corpus-lesson-03",
       "section": "cross-page orientation",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-d04-p002",
+        "pg-d04-p006",
+        "pg-p01-p010",
+        "pg-d10-p003",
+        "pg-d10-p006",
+        "pg-p04-p037",
+        "pg-p04-p038",
+        "pg-p04-p042",
+        "pg-p04-p044",
+        "pg-d16-p009",
+        "pg-d16-p010",
+        "pg-d16-p011",
+        "pg-d07-p006",
+        "pg-d07-p008",
+        "pg-d12-p007",
+        "pg-d18-p050",
+        "pg-d18-p051",
+        "pg-d03-p005"
+      ],
+      "note": "All devices seen; section tabs added. Application note: lit chips also worked as a strip on proof pages."
     },
     {
       "id": "corpus-lesson-04",
       "section": "comparable scaffolds",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-d09-p012",
+        "pg-d09-p015",
+        "pg-d08-p003",
+        "pg-p05-p017",
+        "pg-p05-p012",
+        "pg-d08-p014",
+        "pg-d07-p016",
+        "pg-d07-p012",
+        "pg-d07-p020",
+        "pg-p02-p004",
+        "pg-d02-p016",
+        "pg-d13-p007",
+        "pg-d13-p008",
+        "pg-d17-p008"
+      ],
+      "note": "Self-assessment cells hold ratings, not evidence; quadrant meaning sits beside the chart; reveal build unresolved."
     },
     {
       "id": "corpus-lesson-05",
       "section": "emphasis roles",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-p03-p020",
+        "pg-d20-p005",
+        "pg-d10-p006",
+        "pg-d14-p007",
+        "pg-d01-p013"
+      ],
+      "note": "Skim path uses colour and weight; 'stronger decks' kept as inference."
     },
     {
       "id": "corpus-lesson-06",
       "section": "evidence presentation",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-d22-p002",
+        "pg-d10-p030",
+        "pg-p02-p008",
+        "pg-d06-p002",
+        "pg-d18-p015",
+        "pg-d08-p003"
+      ],
+      "note": "Inline inference marker added; source-page prevalence still unestablished; mask residue in file not checked."
     },
     {
       "id": "corpus-lesson-07",
       "section": "modular decks",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-p06-p013",
+        "pg-p07-p005",
+        "pg-p06-p007",
+        "pg-p06-p014"
+      ],
+      "note": "Master/short reuse confirmed; 'customer case early' dropped as unverifiable; carried-over dated figures observed. Application note: strip orphaned badges and page numbers from reused pages."
     },
     {
       "id": "corpus-lesson-08",
       "section": "deliberate departures",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-d07-p032",
+        "pg-d07-p063",
+        "pg-d07-p070",
+        "pg-d15-p004"
+      ],
+      "note": "Collage is a whole section with its own cover; network page has a legend and a summary box carrying the claim."
     },
     {
       "id": "corpus-lesson-09",
       "section": "failure signs",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "narrowed",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [
+        "pg-d26-p005",
+        "pg-d26-p025",
+        "pg-d23-p005",
+        "pg-p05-p013",
+        "pg-d25-p010",
+        "pg-d24-p005",
+        "pg-d15-p020",
+        "pg-p03-p060",
+        "pg-d20-p009"
+      ],
+      "note": "Template residue seen only in kits; appendix small text separated from projected small text."
     },
     {
       "id": "corpus-lesson-10",
       "section": "application questions",
-      "source_review": "unverified",
-      "design_review": "not_run",
-      "feedback_review": "not_run",
-      "page_evidence_ids": []
+      "source_review": "derived",
+      "design_review": "passed",
+      "feedback_review": "passed",
+      "page_evidence_ids": [],
+      "note": "Method questions synthesized from lessons 1-9; not a source observation."
     }
-  ]
+  ],
+  "loops": {
+    "distillation": "accepted",
+    "design": "accepted (HTML storyboard, 16:9 render)",
+    "feedback": "accepted (author run with the packaged skill only)"
+  },
+  "review_scope": "Author-run three-loop review: source fidelity of ten lesson groups, one self-read and one live HTML storyboard test with invented content. Not independent; no audience; native PPTX and motion untested."
 }

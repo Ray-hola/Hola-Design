@@ -116,8 +116,8 @@ source observations and measured outcomes distinct.
 
 For density, title systems, navigation and page patterns, consult
 [presentation corpus lessons](references/lessons/presentation-corpus-lessons.md).
-Their historical learning has not completed LOOP; inspect the recovery status
-before treating any lesson as validated. Preserve requested native editability.
+They passed an author-run three-loop review on two invented test decks; inspect
+the status record for its scope before treating any lesson as validated. Preserve requested native editability.
 
 ## Package and finish boundaries
 

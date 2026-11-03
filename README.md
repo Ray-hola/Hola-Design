@@ -96,8 +96,8 @@ The map specifies evidence, transitions and unfinished states; scene references
 load when needed. Creative choices remain open within the brief.
 
 The [presentation corpus status](skills/ppt-design-distill/references/lessons/presentation-corpus-status.json)
-marks historical learning that skipped LOOP as **UNVERIFIED**. Recomputed source
-statistics and preserved materials do not establish design or transfer acceptance.
+records an author-run three-loop **PASS**: source pages reinspected, then two invented
+test decks built and reviewed. It is not independent or audience-tested.
 
 ## Tools and requirements
 
