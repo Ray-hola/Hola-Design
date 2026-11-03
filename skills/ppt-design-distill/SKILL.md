@@ -117,7 +117,10 @@ source observations and measured outcomes distinct.
 For density, title systems, navigation and page patterns, consult
 [presentation corpus lessons](references/lessons/presentation-corpus-lessons.md).
 They passed an author-run three-loop review on two invented test decks; inspect
-the status record for its scope before treating any lesson as validated. Preserve requested native editability.
+the status record for its scope before treating any lesson as validated. For how
+dense self-read pages build hierarchy, read
+[hierarchy lessons](references/lessons/presentation-hierarchy-lessons.md).
+Preserve requested native editability.
 
 ## Package and finish boundaries
 

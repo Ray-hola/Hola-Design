@@ -45,7 +45,9 @@ Starter defaults and catalog suggestions are proposals, not learned brand facts.
 
 For density, titles or navigation, `references/lessons/presentation-corpus-lessons.md`
 provide candidates that passed an author-run review on two test decks. Test them
-on current content; that review does not validate your deck.
+on current content; that review does not validate your deck. For dense self-read
+pages, `references/lessons/presentation-hierarchy-lessons.md` covers type steps,
+emphasis, grouping, reading order and capacity.
 
 ## Finish and sharing
 

@@ -1,0 +1,74 @@
+{
+  "study_id": "dense-page-hierarchy-12",
+  "review_state": "PASS",
+  "review_scope": "Author-run three-loop review: declared sizes and rendered pages from 12 dense pages, one design test page with a flat baseline and a stress variant, one English transfer page built from the packaged skill. Not independent or blind; no reader test.",
+  "loops": {
+    "distillation": "accepted",
+    "design": "accepted (HTML page, 16:9 render)",
+    "feedback": "accepted (author run; not blind)"
+  },
+  "inventory": {
+    "dense_pages_measured": 13,
+    "pages_viewed_full_size": 12,
+    "decks": 11,
+    "counterexamples": 2
+  },
+  "limitations": [
+    "Sizes are declared run values; layout-inherited titles unresolved",
+    "Renders use substituted fonts",
+    "Attention order inferred, not tested with readers",
+    "Many pages share templates; numbers are not rules",
+    "Transfer run by the author who built the design test"
+  ],
+  "claims": [
+    {
+      "id": "h-claim-pyramid",
+      "section": "1 claim pyramid",
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    },
+    {
+      "id": "h-size-steps",
+      "section": "2 size steps",
+      "source_review": "declared",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    },
+    {
+      "id": "h-same-size-emphasis",
+      "section": "3 emphasis inside a level",
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    },
+    {
+      "id": "h-grouping",
+      "section": "4 grouping",
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    },
+    {
+      "id": "h-reading-order",
+      "section": "5 reading order",
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    },
+    {
+      "id": "h-capacity",
+      "section": "6 capacity",
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    },
+    {
+      "id": "h-flat",
+      "section": "7 flat hierarchy",
+      "source_review": "verified",
+      "design_review": "passed",
+      "feedback_review": "passed"
+    }
+  ]
+}
