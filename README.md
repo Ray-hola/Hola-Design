@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Turn design references into reusable judgment.</strong><br />
-  Evidence-led skills for presentations, product interfaces, and websites.
+  Evidence-led skills for presentations, product interfaces, websites, and motion.
 </p>
 
 <p align="center">
@@ -17,7 +17,10 @@
 
 Hola-Design helps an agent learn **why a design works**, preserve the evidence behind that judgment, and apply it to a different brief. It goes beyond collecting colors, font sizes, or component recipes: the reusable knowledge is the relationship between **intention, expression, interaction, and context**.
 
-Presentation, UI, and web design stay separate. They share a reasoning and review method, while keeping their own structures, patterns, and acceptance criteria.
+Presentation, UI, web and motion keep their own structures, patterns and acceptance criteria while sharing a reasoning and review method. Motion can compose with any scene; it does not take over product state or task logic.
+
+See the [project logic map](docs/PROJECT_LOGIC.md) for routing, shared-tool
+distribution, knowledge packaging, review/feedback and the composed module example.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg" />
@@ -34,9 +37,20 @@ git clone https://github.com/Ray-hola/Hola-Design.git
 cd Hola-Design
 ```
 
-Open the repository in your coding agent and ask it to read `skills/design-distill/SKILL.md`. For persistent discovery, install the four folders inside `skills/` into your agent's skill directory, keeping them beside one another. Each scene skill also works independently; the router needs its sibling skills.
+Open the repository in your coding agent and ask it to read `skills/design-distill/SKILL.md`. For persistent discovery, install the five folders inside `skills/` into your agent's skill directory, keeping them beside one another. Each scene skill also works independently; the router needs the sibling selected for the task.
 
-**2. Supply a reference and a new task.**
+**2. Choose original creation, replication or distillation.**
+
+| Task | What to supply | Route |
+| --- | --- | --- |
+| Original creation | Brief, content, audience and constraints; a learned skill is optional | DESIGN directly; no REMIX |
+| Replication | Specific reference, target region and fidelity | REMIX: acquire -> reconstruct -> compare |
+| Distillation | References and intended future use | REMIX -> conditional rules -> new-content DESIGN -> FEEDBACK |
+
+The scene workflow uses APPLY for creation/replication and DISTILL for learning.
+Mixed tasks scope REMIX to reference-bound components. Static work does not need
+recording; ordinary repair or critique does not trigger REMIX by itself.
+For example, a distillation request can be:
 
 ```text
 Read skills/design-distill/SKILL.md and use the appropriate scene skill.
@@ -62,8 +76,27 @@ A useful distillation explains what the reference helps someone do, which relati
 | [`ppt-design-distill`](skills/ppt-design-distill/SKILL.md) | Slide narrative, page roles, content capacity, and native presentation delivery. |
 | [`ui-design-distill`](skills/ui-design-distill/SKILL.md) | Product objects, tasks, components, state changes, feedback, and recovery. |
 | [`web-design-distill`](skills/web-design-distill/SKILL.md) | Page purpose, section logic, typography, reading and action paths, and responsive composition. |
+| [`motion-design-distill`](skills/motion-design-distill/SKILL.md) | Interactive animation, motion graphics, kinetic typography, product films, temporal reconstruction and reusable motion rules. |
 
 Route by the future task, not the file extension: a browser-based editor is product UI; a public product landing page is web design.
+
+UI separates [visual responsibility](skills/ui-design-distill/references/scene/visual-design.md)
+from [interaction and UX responsibility](skills/ui-design-distill/references/scene/interaction-design.md).
+UX includes tasks, navigation, state truth, errors, recovery and focus even when
+nothing animates. Motion owns changing visual channels: timing, easing, travel,
+choreography and, for linear work, shots/cuts/camera and applicable sound cues.
+An MP4 of a product can be source evidence for UI or a linear motion deliverable;
+classify by its intended use. Mixed work retains existing components, stable IDs
+and data flow; see [composition responsibilities](skills/ui-design-distill/references/records/component-responsibilities.md).
+Documentation reorganization does not renew old captures, package hashes or
+acceptance; keep private module studies and their review records at their versions.
+
+Motion has separate [interactive](skills/motion-design-distill/references/scene/interactive.md)
+and [linear](skills/motion-design-distill/references/scene/linear.md) workflows.
+Original creation uses DESIGN without REMIX; reference replication and
+distillation retain the same REMIX and LOOP requirements. Check available
+renderers before promising a video/3D/native export; the skill is not an all-format
+renderer. A filmed product interaction does not prove an executable feature.
 
 ## What the skills learn
 
@@ -91,7 +124,8 @@ See the [LOOP protocol](skills/ui-design-distill/references/loop/loop-protocol.m
 
 Each scene starts with a compact task contract and an
 [execution map](skills/ui-design-distill/references/loop/execution.md): distill
-references, apply a learned skill, repair a result, or maintain the skill itself.
+references, create from a brief or learned skill, replicate a reference, repair a
+result, or maintain the skill itself.
 The map specifies evidence, transitions and unfinished states; scene references
 load when needed. Creative choices remain open within the brief.
 
@@ -116,6 +150,25 @@ python3 skills/ui-design-distill/scripts/kit.py catalog "error summary" --domain
 # Look up a design principle question by keyword.
 python3 skills/ui-design-distill/scripts/principles.py search "alignment"
 ```
+
+Task routing: original creation goes directly to DESIGN; replication and
+distillation use [REMIX](skills/ui-design-distill/references/toolkit/remix.md)
+to acquire, reconstruct and check the scoped reference. Distillation additionally
+requires new-content design and feedback. Recording is only the dynamic branch;
+macOS players can use the [single-window recording pipeline](skills/ui-design-distill/references/toolkit/native-window-recording.md),
+with full-file decoding before sampling. Generated consumer skills carry the
+same helpers; source media and compiled binaries remain task-local.
+
+The independent [motion skill](skills/motion-design-distill/SKILL.md) owns specialized
+temporal design and its delivery workflows. Existing scenes and generated consumer
+skills retain local tools for standalone use. Each carries a pinned
+[Reanimate](https://github.com/NiazMorshed2007/reanimate) backend (MIT). Its capture,
+video sampling, easing, diff and contact-sheet tools feed the existing three loops.
+Use `python3 skills/motion-design-distill/scripts/motion_tools.py doctor` and the
+[motion guide](skills/motion-design-distill/references/toolkit/motion-reconstruction.md).
+This optional path needs Bun 1.1+ and locally installed Reanimate dependencies;
+Python-only tasks retain their existing requirements. Comparisons enforce complete
+frame coverage and explicit fidelity limits; metrics do not grant a design PASS.
 
 Each branch has its own recipes. UI and web branches also bundle the [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) catalog for font, icon, color and framework lookups. Recipes and catalog results remain proposals: compare them with the reference evidence, current platform, and brief.
 
@@ -160,18 +213,25 @@ Hola-Design/
     ├── design-distill/         # Scene router
     ├── ppt-design-distill/     # Presentation workflow and resources
     ├── ui-design-distill/      # Product workflow and resources
-    └── web-design-distill/     # Website workflow and resources
+    ├── web-design-distill/     # Website workflow and resources
+    └── motion-design-distill/  # Interactive and linear temporal design
 ```
 
-Scene folders are self-contained. Their scripts, reference guides, starter assets, and supported catalogs travel with the skill. Shared resources are intentionally copied into each branch; changes to a common method should be checked across all three.
+Scene folders are self-contained. Their scripts, reference guides, starter assets, and supported catalogs travel with the skill. Shared resources are intentionally copied into each branch; changes to a common method should be checked across all four scenes. The canonical motion helper source stays in `shared/`; runtime installation does not require that folder or a sibling skill.
 
-**Language policy:** skill instructions, reference material, tools, metadata, and starter assets are maintained in English. Only the README has English and Simplified Chinese editions.
+**Language policy:** skill instructions, reference material, tools, metadata, and starter assets are maintained in English. The README and project logic map have English and Simplified Chinese editions.
 
 ## Attribution and licensing
 
-Two third-party sets are bundled as-is because the skills run on them; the rest of the skill content is written in our own words. Ten web extraction scripts come unchanged from Nathan Onn's [agent-skills](https://github.com/nathanonn/agent-skills), under the MIT license in the [web branch](skills/web-design-distill/NOTICE).
+Three third-party sets are bundled because the skills run on them; the rest of the skill content is written in our own words. Ten web extraction scripts come unchanged from Nathan Onn's [agent-skills](https://github.com/nathanonn/agent-skills), under the MIT license in the [web branch](skills/web-design-distill/NOTICE).
 
 The UI and web branches bundle the code and data of [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder, MIT License, at a pinned commit in `vendor/ui-ux-pro-max/`. It is not covered by this repository's Apache-2.0 license. Each vendor folder keeps its license, file hashes and the one documented local change: [UI provenance](skills/ui-design-distill/vendor/ui-ux-pro-max/UPSTREAM.json) · [Web provenance](skills/web-design-distill/vendor/ui-ux-pro-max/UPSTREAM.json).
+
+All four scene branches and generated consumer skills include pinned, unmodified
+[Reanimate](https://github.com/NiazMorshed2007/reanimate) skill source by Niaz
+Morshed under MIT. Its own license and per-file hashes travel with the code:
+[motion provenance](skills/ui-design-distill/vendor/reanimate/UPSTREAM.json).
+This does not license captured third-party assets, fonts or site code.
 
 Method lessons from [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) are summarized in our own words, with source locators and what we chose not to adopt: [UI](skills/ui-design-distill/references/lessons/impeccable-lessons.md) · [Web](skills/web-design-distill/references/lessons/impeccable-lessons.md) · [Presentations](skills/ppt-design-distill/references/lessons/impeccable-lessons.md).
 

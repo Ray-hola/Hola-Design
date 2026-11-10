@@ -5,6 +5,11 @@ including all four skills, tests, maintenance files and final README assets.
 The replacement repository starts with new history. Earlier commits, pull requests,
 task journals, browser captures and discarded studies are not imported.
 
+This is the historical four-skill publication review, not clearance for later
+changes. The subsequent motion scene and UI responsibility split keep private
+module studies outside publication; current repository/sync/functional checks
+are maintenance evidence, not a renewed source-rights or design acceptance.
+
 ## Privacy findings and treatment
 
 - Gitleaks 8.30.1 reported no findings in the original working tree or reachable

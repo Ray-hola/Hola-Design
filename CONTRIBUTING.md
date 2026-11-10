@@ -1,13 +1,18 @@
 # Contributing
 
-Hola-Design is a collection of four sibling skills, not an application framework.
+Hola-Design is a collection of five sibling skills, not an application framework.
 Keep changes tied to a concrete distillation, design or review failure. Explain
 the problem, the resulting behavior and the evidence behind the change.
 
 ## Where to work
 
 - `skills/design-distill/` routes a brief; it does not implement the scene skills.
-- `skills/{ppt,ui,web}-design-distill/` hold each scene's independent workflow.
+- `skills/{ppt,ui,web,motion}-design-distill/` hold each scene's independent workflow.
+- UI separates visual expression from interaction/UX ownership. Motion composes
+  temporal channels with an existing component; keep business state, focus,
+  callbacks and recovery owned by its host. Linear films are a separate motion
+  delivery branch. Preserve old module runtime paths, packages, journals and
+  acceptance; new responsibilities do not retrospectively revalidate them.
 - `shared/` is the single source for files every scene carries: method, record
   and LOOP references, starter files and common scripts. Edit them there, then run
   `python3 scripts/sync_shared.py`; the scene copies keep installed and generated

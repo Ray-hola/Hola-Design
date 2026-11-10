@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>把设计参考，转化为可复用的判断。</strong><br />
-  面向 PPT、产品界面与网页，以证据为基础的设计蒸馏 skills。
+  面向 PPT、产品界面、网页与动效，以证据为基础的设计蒸馏 skills。
 </p>
 
 <p align="center">
@@ -17,7 +17,9 @@
 
 Hola-Design 帮助代理学习**一个设计为什么有效**，保留判断背后的证据，并把它应用到不同的任务中。它不止收集配色、字号和组件配方；真正需要复用的是**意图、表达、交互与使用条件之间的关系**。
 
-PPT、UI 和网页保持独立。它们共享推理与审阅方法，同时保留各自的结构、模式和验收标准。
+PPT、UI、网页与 Motion 保留各自的结构、模式和验收标准，共享推理与审阅方法。Motion 可以与各场景组合，不接管产品状态与任务逻辑。
+
+[项目逻辑图](docs/PROJECT_LOGIC.zh-CN.md)从架构角度串联任务路由、共享工具分发、知识打包、审阅反馈和模块组合实例。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg" />
@@ -34,9 +36,19 @@ git clone https://github.com/Ray-hola/Hola-Design.git
 cd Hola-Design
 ```
 
-在编程代理中打开仓库，让它读取 `skills/design-distill/SKILL.md`。需要长期发现和调用时，将 `skills/` 下四个目录安装到代理的 skill 目录中，保持同级。三个场景分支也可以单独使用；路由器需要相邻的场景 skills。
+在编程代理中打开仓库，让它读取 `skills/design-distill/SKILL.md`。需要长期发现和调用时，将 `skills/` 下五个目录安装到代理的 skill 目录中，保持同级。四个场景分支也可以单独使用；路由器需要本次任务所选的相邻场景 Skill。
 
-**2. 提供参考和新任务。**
+**2. 选择从 0 创作、复刻或蒸馏。**
+
+| 任务 | 提供什么 | 路径 |
+| --- | --- | --- |
+| 从 0 创作 | brief、内容、受众与约束；已有蒸馏 Skill 可选 | 直接 DESIGN，不进入 REMIX |
+| 复刻 | 具体参考、目标范围与保真要求 | REMIX：采集 → 重建 → 核对 |
+| 蒸馏 | 参考与未来用途 | REMIX → 条件化规则 → 新内容 DESIGN → FEEDBACK |
+
+场景工作流沿用 APPLY 承接创作与复刻，DISTILL 承接学习。
+混合任务只让有参考保真要求的部分进入 REMIX；静态任务不用录屏，普通修复或评审也不自动触发 REMIX。
+例如，蒸馏任务可以这样提出：
 
 ```text
 读取 skills/design-distill/SKILL.md，并选择适合的场景分支。
@@ -60,8 +72,23 @@ cd Hola-Design
 | [`ppt-design-distill`](skills/ppt-design-distill/SKILL.md) | 幻灯片叙事、页面角色、内容容量与原生演示文稿交付。 |
 | [`ui-design-distill`](skills/ui-design-distill/SKILL.md) | 产品对象、任务、组件、状态变化、反馈与恢复。 |
 | [`web-design-distill`](skills/web-design-distill/SKILL.md) | 页面目的、章节逻辑、排印、阅读与行动路径，以及响应式构图。 |
+| [`motion-design-distill`](skills/motion-design-distill/SKILL.md) | 交互式动效、动态图形、动态排印、产品宣传片、动态复现与可复用动效规则。 |
 
 根据未来任务分类，而不是根据扩展名：浏览器里的编辑器属于产品 UI，公开的产品落地页属于网页设计。
+
+UI 内分开[视觉职责](skills/ui-design-distill/references/scene/visual-design.md)与
+[交互及 UX 职责](skills/ui-design-distill/references/scene/interaction-design.md)。
+UX 包含任务、导航、状态真实性、错误恢复和焦点，即使完全没有动画也成立。
+Motion 负责随时间变化的视觉通道：时间、缓动、轨迹与编排；在线性内容中还包括镜头、剪辑与适用的音画关系。
+MP4 可以是 UI 的交互证据，也可以是线性动效交付，取决于未来用途。
+混合任务保留原组件、稳定 ID 和数据流，见[组件组合职责](skills/ui-design-distill/references/records/component-responsibilities.md)。
+文档重组不会更新历史截图、包散列或验收结论；私人模块研究和审阅记录保持原版本。
+
+Motion 分为[交互式](skills/motion-design-distill/references/scene/interactive.md)和
+[线性](skills/motion-design-distill/references/scene/linear.md)工作流。
+从零创作直接 DESIGN，不要求 REMIX；复刻和蒸馏沿用 REMIX 与既有 LOOP。
+承诺视频、3D 或原生工程格式前先检查可用渲染器；Skill 本身不是通用格式渲染引擎。
+宣传片中演示了产品操作，不代表功能已经可执行。
 
 ## Skills 学习什么
 
@@ -109,6 +136,20 @@ python3 skills/ui-design-distill/scripts/kit.py catalog "error summary" --domain
 python3 skills/ui-design-distill/scripts/principles.py search "alignment"
 ```
 
+任务分三类：从 0 创作直接进入 DESIGN；复刻与蒸馏进入
+[REMIX](skills/ui-design-distill/references/toolkit/remix.md)，采集、重建并核对指定范围的参考。
+蒸馏随后还要经过新内容应用与反馈，复刻结果不能替代迁移验证。录屏只是动态采集分支；
+macOS 播放器可用[单窗口录屏流程](skills/ui-design-distill/references/toolkit/native-window-recording.md)，
+先完整解码验收，再抽帧。生成的 consumer Skill 同样携带工具，源媒体与编译产物留在任务目录。
+
+独立的 [Motion Skill](skills/motion-design-distill/SKILL.md) 负责专门的动态设计和交付工作流，
+原场景与生成的消费 Skill 保留本地工具以支持独立安装，均包含固定版本的
+[Reanimate](https://github.com/NiazMorshed2007/reanimate) 后端（MIT），提供录制、视频采样、缓动分析、逐帧差异与联系表工具，证据接入既有三层 LOOP。
+从 `python3 skills/motion-design-distill/scripts/motion_tools.py doctor` 和
+[动态复刻指南](skills/motion-design-distill/references/toolkit/motion-reconstruction.md)开始。
+这条可选路径需要 Bun 1.1+ 及本机安装的 Reanimate 依赖；仅使用 Python 的任务维持原有环境要求。
+比较会检查完整帧覆盖和明确的精度阈值，测量合格不会自动产生设计 PASS。
+
 各分支有自己的配方。UI 与 Web 分支另外内置 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 目录，可检索字体、图标、配色和各框架指南。配方和目录结果仍是候选建议，需要结合参考证据、当前平台和任务判断。
 
 <details>
@@ -150,18 +191,24 @@ Hola-Design/
     ├── design-distill/         # 场景路由
     ├── ppt-design-distill/     # 演示文稿工作流与资源
     ├── ui-design-distill/      # 产品界面工作流与资源
-    └── web-design-distill/     # 网页工作流与资源
+    ├── web-design-distill/     # 网页工作流与资源
+    └── motion-design-distill/  # 交互式与线性动态设计
 ```
 
-场景目录可以独立使用。脚本、参考文档、初始模板和受支持的检索目录随 skill 一起分发。公共资源有意保留在各分支内部；修改共同方法时，应同步检查三个分支。
+场景目录可以独立使用。脚本、参考文档、初始模板和受支持的检索目录随 skill 一起分发。公共资源有意保留在各分支内部；修改共同方法时，应同步检查四个场景。动效工具的唯一维护源仍在 `shared/`，安装运行时不依赖该目录或相邻 Skill。
 
-**语言约定：** Skill 指令、参考材料、工具、元数据和初始模板均使用英文。仅 README 提供英文与简体中文两版。
+**语言约定：** Skill 指令、参考材料、工具、元数据和初始模板均使用英文。README 与项目逻辑图提供英文、简体中文两版。
 
 ## 来源与许可
 
-有两组第三方内容因 skill 运行需要而原样内置，skill 的其余内容都用我们自己的语言编写。十个网页提取脚本原样来自 Nathan Onn 的 [agent-skills](https://github.com/nathanonn/agent-skills)，MIT 许可保留在 [Web 分支](skills/web-design-distill/NOTICE)。
+有三组第三方内容因 skill 运行需要而内置，skill 的其余内容都用我们自己的语言编写。十个网页提取脚本原样来自 Nathan Onn 的 [agent-skills](https://github.com/nathanonn/agent-skills)，MIT 许可保留在 [Web 分支](skills/web-design-distill/NOTICE)。
 
 UI 与 Web 分支内置 Next Level Builder 的 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 代码和数据，采用 MIT 许可，固定版本存放在 `vendor/ui-ux-pro-max/`，不受本仓库 Apache-2.0 许可覆盖。各 vendor 目录保留许可证、文件哈希和唯一一处本地修改的记录：[UI 来源记录](skills/ui-design-distill/vendor/ui-ux-pro-max/UPSTREAM.json) · [Web 来源记录](skills/web-design-distill/vendor/ui-ux-pro-max/UPSTREAM.json)。
+
+四个场景分支及生成的消费 skill 都内置 Niaz Morshed 的
+[Reanimate](https://github.com/NiazMorshed2007/reanimate) 固定版本原始 skill 源码，
+采用 MIT 许可，保留许可证和逐文件哈希：[动态工具来源记录](skills/ui-design-distill/vendor/reanimate/UPSTREAM.json)。
+该许可不延伸到采集到的第三方图片、字体或网站代码。
 
 来自 [Impeccable](https://github.com/pbakaus/impeccable)(Apache-2.0)的方法经验已用我们自己的语言总结,附来源位置以及我们选择不采用的部分:[UI](skills/ui-design-distill/references/lessons/impeccable-lessons.md) · [Web](skills/web-design-distill/references/lessons/impeccable-lessons.md) · [PPT](skills/ppt-design-distill/references/lessons/impeccable-lessons.md)。
 
