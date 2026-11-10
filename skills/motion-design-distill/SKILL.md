@@ -27,6 +27,10 @@ Check the target renderer before promising a native deliverable.
 
 ## LOOP gate
 
+Use [task-defined assessment](references/loop/assessment.md): choose and revise
+judgment types and criteria for this task; distinguish technical checks, design
+judgments and actual effects. Scene checklists are coverage responsibilities.
+
 **Read [execution.md](references/loop/execution.md) now.** Select DISTILL, APPLY,
 REPAIR or MAINTAIN. Use the local motion checklist and profile contract. Existing
 profile, revision and journal contracts own acceptance; a frame comparison or

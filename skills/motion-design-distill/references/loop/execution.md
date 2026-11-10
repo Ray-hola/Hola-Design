@@ -3,6 +3,12 @@
 Read at task entry. This is an instruction map, not a new journal schema or parser.
 Use the existing JSON contracts and scripts; do not invent statuses or fields.
 
+Read [assessment.md](assessment.md) before setting review criteria. Choose and
+revise assessment types and concrete standards for the current task. Separate
+technical checks, design judgments and actual effects; a technical green result
+cannot stand in for the other two. The shared gate owns trustworthy review, not a
+fixed taxonomy or universal aesthetic answers.
+
 ## Select the mode
 
 | Input and requested outcome | Mode | Working records |
@@ -86,7 +92,10 @@ Before source extraction in DISTILL, and before making an output in APPLY:
 3. Initialize the journal with the actual profile. In `review_scope` declare
    `task_kind`, this delivery's `capabilities` (including `[]` for static work),
    subjects, contexts, applicable dimensions and review plan as specified in
-   [review-closure.md](review-closure.md), before judging them. Do not fill passed
+   [review-closure.md](review-closure.md), before judging them. New journals use
+   `assessment_contract: 1`; label questions with task-chosen `assessment_type`
+   and `claim_kind`, then bind actual observations to those exact questions.
+   Do not fill passed
    judgments in bulk. Private sources still need records, stored privately.
 
 ```bash
@@ -178,8 +187,12 @@ Begin a DISTILL/APPLY/REPAIR report with the actual state: PASS, HOLD, UNVERIFIE
 BLOCKED or INTERRUPTED. No journal means UNVERIFIED. Then state:
 
 - Accepted scope and delivered files; unrun loops and missing contexts.
+- Original objectives, completed/partial/unverified items and any user-approved
+  scope change; inspect `task_completion` before saying the task is complete.
 - Current profile/artifact revision and evidence locations.
 - Strongest remaining objection, limitations and next corrective action.
+- Distinct technical results, attributed design judgments and situated effects;
+  report untested or unclaimed effects without implying a measured benefit.
 
 Use the tool's result rather than a self-issued completion badge. Report maintenance
 checks separately. A record validator cannot verify truth, taste or independence.

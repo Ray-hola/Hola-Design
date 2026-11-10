@@ -25,8 +25,13 @@ user acceptance, independent certification nor proof of absolute perfection.
 
 ## Seven exit conditions
 
+These are review-assurance responsibilities, not seven aesthetic categories or
+fixed answers. Use [assessment.md](assessment.md) for task-defined types, concrete
+standards and changes. A technical success cannot discharge a design/effect claim.
+
 1. **Intent:** satisfy the original task, audience, purpose and boundaries, not just
-   the aspects recently edited.
+   the aspects recently edited. Reconcile every original objective and inspect
+   `task_completion`; a local PASS cannot complete an unfinished original goal.
 2. **Quality:** give positive reasons to retain the result. For design, inspect
    focus, reading path, type character/relationships, expression and identity; for
    code, actual behavior and maintenance; for analysis, evidence and inference.

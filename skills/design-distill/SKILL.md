@@ -71,3 +71,7 @@ A draft package can support testing but cannot establish transfer quality.
 
 For mixed-source examples read [routing.md](references/routing.md).
 Each scene is independently installable and includes its own scripts/references.
+
+The selected branch uses task-defined assessment types and criteria; these may
+change with the brief and evidence. Keep technical checks, design judgments and
+actual effects distinct. Read its `references/loop/assessment.md` before review.

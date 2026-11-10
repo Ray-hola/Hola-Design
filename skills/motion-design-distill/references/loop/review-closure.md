@@ -8,7 +8,17 @@ alignment, uniform type or regular composition.
 
 New journals use version 2. Declare `review_scope` before reviewing:
 
+They also declare journal-level `assessment_contract: 1`; see
+[assessment.md](assessment.md). Label each question with an arbitrary task-chosen
+`assessment_type` and its `claim_kind`. Evidence declares its actual `claim_kind`
+and `criteria_sha256` for covered questions. Checklist dimensions are coverage
+anchors, not the task's aesthetic taxonomy. A new type or criterion requires
+affected observations to be inspected again, not merely rebound to the same ID.
+
 - `claim`: `local` or `whole_deliverable`; give a concrete `summary`.
+- `objectives`: original requirements and their sources, separate from the
+  selected review scope. Reconcile each in the intent gate before whole-task exit;
+  a completed subset cannot silently replace the original goal.
 - `task_kind`: `original`, `replica`, `distill` or `maintain`. For a whole
   deliverable, original requires DESIGN; replica requires scoped source
   DISTILLATION (including fidelity) and DESIGN, without unrelated new-content

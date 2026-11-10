@@ -173,12 +173,17 @@ class Library:
                 for key in ["guide", "implementation", "styles"]:self.ref(how[key])
                 for ref in how.get("dependencies", []):self.ref(ref)
                 self.ref(asset["preview"]); self.ref(asset["acceptance"])
+                history = asset.get("acceptance_history", [])
+                require(isinstance(history, list), "acceptance_history must be a reference list")
+                for previous in history:self.ref(previous)
                 strings(asset.get("sources"), "sources")
                 require(all(s in self.sources for s in asset["sources"]), "unknown asset source")
                 effects = asset.get("effects")
                 require(isinstance(effects, list) and bool(effects), "effects required")
                 for effect in effects:
                     require(isinstance(effect, dict) and effect.get("status") in STATUSES, "invalid effect status")
+                    if "claim_kind" in effect:
+                        require(isinstance(effect["claim_kind"], str) and effect["claim_kind"] in {"technical", "design", "effect"}, "invalid effect claim_kind")
                     if effect["status"] == "unknown":require("value" in effect and effect["value"] is None, "unknown effect needs explicit null")
                     else:text(effect.get("value"), "effect value")
                     strings(effect.get("evidence_ids"), "effect evidence", empty=effect["status"] in {"unknown", "proposed"})
@@ -215,7 +220,8 @@ class Library:
             label = "[" + safe(asset["name"]) + "](assets/" + asset["id"] + "/asset.json)" + (" · " + usage if usage else "")
             body.append("| " + " | ".join([label,
                 safe(asset["when"][0]), safe(asset["what"]), "[API](" + self.link(asset["how"]["guide"]) + ") · [预览](" + self.link(asset["preview"]) + ")",
-                safe(effect["value"] if effect["value"] is not None else "未知") + " · " + effect["status"]]) + " |")
+                safe(effect["value"] if effect["value"] is not None else "未知") + " · " + effect["status"] +
+                (" · " + {"technical":"技术事实", "design":"设计判断", "effect":"使用效果"}[effect["claim_kind"]] if "claim_kind" in effect else "")]) + " |")
         body += ["", "步骤、依赖、规则、使用边界和验收引用见各资产记录；作者与许可见[来源元数据](provenance.json)。",
                  "预览使用绑定版本的现有 HTML，通过获准的本地静态服务器运行。目录由资产记录生成，不直接编辑。"]
         return "\n".join(body) + "\n"

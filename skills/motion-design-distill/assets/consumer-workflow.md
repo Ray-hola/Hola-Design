@@ -8,6 +8,10 @@ First read `references/loop/execution.md`, mode APPLY or REPAIR, using
 `references/profile.json`. It owns review setup, revision binding, repair and exit.
 No journal means UNVERIFIED. Preserve actual older failures and scope.
 
+Read `references/loop/assessment.md` before choosing task-specific types and
+criteria. Separate technical checks, design judgments and actual effects; preserve
+prior questions and recheck affected claims when standards change.
+
 ## Choose the requested task
 
 Original creation applies learned relationships directly to DESIGN; no REMIX is

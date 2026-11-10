@@ -12,6 +12,12 @@ INTEGRITY_ASPECTS = ("content", "continuity", "layering", "whole")
 TASK_LOOPS = {"original": ("design",), "replica": ("distillation", "design"),
               "distill": ("distillation", "design", "feedback"), "maintain": ()}
 CAPABILITIES = {"interactive", "audiovisual"}
+CLAIM_KINDS = {"technical", "design", "effect"}
+
+
+def criterion_fingerprint(item):
+    """Bind an observation to the exact task question, including its chosen type."""
+    return digest(item)
 
 
 def is_required(check, scope):
@@ -47,6 +53,63 @@ def snapshot(root, paths):
     return {"id": digest(files), "files": files}
 
 
+def objective_audit(journal, coverage):
+    """Keep the original task separate from a locally passing review scope."""
+    scope = journal.get("review_scope")
+    scope = scope if isinstance(scope, dict) else {}
+    objectives = scope.get("objectives")
+    unknown, unfinished, checked = [], [], []
+    if not isinstance(objectives, list) or not objectives:
+        return {"state": "UNVERIFIED", "objectives": [], "reasons": ["Original task objectives are not declared"]}
+    ids = [o.get("id") for o in objectives if isinstance(o, dict)]
+    if (len(ids) != len(objectives) or any(not isinstance(i, str) or not i.strip() for i in ids)
+        or len(ids) != len(set(ids))):
+        return {"state": "UNVERIFIED", "objectives": [], "reasons": ["Task objectives need unique nonempty IDs"]}
+    assessment = journal.get("exit_assessment")
+    assessment = assessment if isinstance(assessment, dict) else {}
+    gates = assessment.get("gates");gates = gates if isinstance(gates, dict) else {}
+    intent = gates.get("intent");intent = intent if isinstance(intent, dict) else {}
+    assessment_current = (assessment.get("revision_id") == journal.get("delivery_revision")
+        and bool(journal.get("delivery_revision"))
+        and assessment.get("review_sha256") == digest({k:v for k,v in journal.items() if k != "exit_assessment"}))
+    results = intent.get("objectives", [])
+    if not isinstance(results, list):results = []
+    result_ids = [r.get("id") for r in results if isinstance(r, dict)]
+    if len(result_ids) != len(results) or len(result_ids) != len(set(map(str, result_ids))) or set(map(str, result_ids)) != set(ids):
+        unknown.append("Account for every original task objective exactly once")
+    evidence = {e.get("id"):e for e in journal.get("evidence", []) if isinstance(e, dict)}
+    cells = {c["id"]:c for c in coverage.get("cells", []) if c.get("covered")}
+    for objective in objectives:
+        oid = objective["id"]
+        reasons = []
+        if any(not isinstance(objective.get(f), str) or not objective[f].strip() for f in ["requirement", "source"]):
+            reasons.append("Original requirement and source are required")
+        row = next((r for r in results if isinstance(r, dict) and r.get("id") == oid), {})
+        state = row.get("result", "unknown")
+        if state == "unmet":unfinished.append(oid + ": original task objective is not complete")
+        elif state != "met":reasons.append("Objective completion is unverified")
+        if not isinstance(row.get("observation"), str) or not row["observation"].strip():reasons.append("Actual completion observation is missing")
+        if row.get("objective_sha256") != digest(objective):reasons.append("Original objective changed or is unbound")
+        if state == "met" and not assessment_current:
+            reasons.append("Task completion assessment has a stale revision or review binding")
+        if state == "met" and not coverage.get("final_revision_verified"):
+            reasons.append("Original task completion needs the current bound final revision")
+        if state == "met" and intent.get("status") != "pass":
+            reasons.append("Original task completion conflicts with the unresolved intent judgment")
+        pids, refs = row.get("plan_ids", []), row.get("evidence_ids", [])
+        if state == "met" and (not isinstance(pids,list) or not pids or not isinstance(refs,list) or not refs
+            or any(not isinstance(p, str) or p not in cells or not set(cells[p].get("evidence_ids", [])).intersection(r for r in refs if isinstance(r,str)) for p in pids)
+            or any(not isinstance(e,str) or e not in evidence for e in refs)):
+            reasons.append("A completed objective needs its actual covered questions and evidence")
+        unknown.extend(oid + ": " + r for r in reasons)
+        checked.append({"id":oid,"requirement":objective.get("requirement"),"result":state,"verified":state == "met" and not reasons})
+    if intent.get("status") == "fail":unfinished.append("Intent gate reports the task is not satisfied")
+    if not coverage.get("complete"):unknown.append("Original task completion needs its declared review coverage closed")
+    return {"state":"HOLD" if unfinished else "UNVERIFIED" if unknown else "PASS", "objectives":checked,
+            "reasons":unfinished+unknown,
+            "meaning":"Original task completion, separate from a local LOOP PASS; declarations still need human scope/evidence review."}
+
+
 def audit(journal, spec, artifact_root=None):
     errors, gaps = [], []
     if journal.get("version") == 1:
@@ -71,6 +134,11 @@ def audit(journal, spec, artifact_root=None):
     scope = journal.get("review_scope")
     if not isinstance(scope, dict) or not scope:
         return {"valid": True, "complete": False, "state": "not_planned", "errors": [], "gaps": ["Declare review_scope, review_plan and the final artifact revision before claiming coverage"]}
+    assessment_contract = journal.get("assessment_contract")
+    if assessment_contract is None:
+        gaps.append("Historical journal has no task-defined assessment contract; reclassify claims and recheck affected evidence before a current PASS")
+    elif type(assessment_contract) is not int or assessment_contract != 1:
+        errors.append("Unsupported assessment_contract; expected 1")
     for field in ["summary", "claim"]:
         if not text(scope.get(field)):errors.append("review_scope needs " + field)
     if scope.get("claim") not in {"local", "whole_deliverable"}:errors.append("Scope claim is local or whole_deliverable")
@@ -113,8 +181,16 @@ def audit(journal, spec, artifact_root=None):
         if item.get("context") not in contexts:errors.append(pid + ": unknown context")
         if item.get("loop") not in dimensions or item.get("dimension") not in dimensions.get(item.get("loop"), []):errors.append(pid + ": dimension outside declared scope")
         if item.get("method") not in METHODS or item.get("level") not in LEVELS:errors.append(pid + ": declare method and whole/detail/relation level")
-        if item.get("loop") == "design" and item.get("dimension") in VISUAL_DIMENSIONS and item.get("method") != "visual":errors.append(pid + ": a visual design judgment requires visual inspection")
+        if (item.get("loop") == "design" and item.get("dimension") in VISUAL_DIMENSIONS
+            and (assessment_contract != 1 or item.get("claim_kind") == "design")
+            and item.get("method") != "visual"):
+            errors.append(pid + ": a visual design judgment requires visual inspection")
         if not text(item.get("criterion")):errors.append(pid + ": concrete criterion required")
+        if assessment_contract == 1:
+            if not text(item.get("assessment_type")):
+                errors.append(pid + ": choose a task-specific assessment_type (no fixed taxonomy)")
+            if not isinstance(item.get("claim_kind"), str) or item["claim_kind"] not in CLAIM_KINDS:
+                errors.append(pid + ": claim_kind must distinguish technical, design or effect")
     for loop, dims in dimensions.items():
         if not isinstance(dims, list):continue
         for context in contexts:
@@ -134,14 +210,17 @@ def audit(journal, spec, artifact_root=None):
     delivery = journal.get("delivery_revision")
     if delivery not in revisions:gaps.append("No known final delivery_revision")
     root = Path(artifact_root).resolve() if artifact_root is not None else None
+    final_revision_verified = root is not None and delivery in revisions
     if root is None:
         gaps.append("Final artifact hashes not verified; pass --artifact-root")
     elif delivery in revisions:
         for entry in revisions[delivery].get("files", []):
             try:
                 if hashlib.sha256(confined(root, entry["path"]).read_bytes()).hexdigest() != entry["sha256"]:
+                    final_revision_verified = False
                     gaps.append("Final output changed after review: " + entry["path"])
-            except (OSError, ValueError, KeyError) as e:errors.append(str(e))
+            except (OSError, ValueError, KeyError) as e:
+                final_revision_verified = False;errors.append(str(e))
     if spec.get("scene") == "web" and "responsive" in dimensions.get("design", []):
         widths = scope.get("viewport_widths", {})
         valid_widths = isinstance(widths, dict) and all(type(widths.get(c)) is int and widths[c] > 0 for c in contexts)
@@ -188,6 +267,12 @@ def audit(journal, spec, artifact_root=None):
         if e.get("context") != item.get("context"):return False, "wrong_context"
         if pid not in e.get("coverage_ids", []):return False, "not_targeted"
         if e.get("method") != item.get("method"):return False, "wrong_method"
+        if assessment_contract == 1:
+            if e.get("claim_kind") != item.get("claim_kind"):
+                return False, "claim_kind_mismatch"
+            bindings = e.get("criteria_sha256")
+            if not isinstance(bindings, dict) or bindings.get(pid) != criterion_fingerprint(item):
+                return False, "criterion_changed_or_unbound"
         status = e.get("inspection")
         if item.get("method") == "visual" and status != "inspected":return False, "captured_not_inspected"
         if item.get("method") != "visual" and status not in {"inspected", "executed"}:return False, "not_executed"
@@ -226,6 +311,13 @@ def audit(journal, spec, artifact_root=None):
     return {"valid": not errors, "complete": complete,
             "state": ("complete_local" if scope.get("claim") == "local" else "complete_declared_deliverable") if complete else "incomplete",
             "claim": scope.get("claim"), "errors": errors, "gaps": gaps, "cells": cells,
+            "final_revision_verified": final_revision_verified,
+            "assessment": {"contract": assessment_contract,
+                "types": sorted({p["assessment_type"] for p in plan.values() if isinstance(p.get("assessment_type"), str)}),
+                "claim_kinds": {kind: {"planned": sum(p.get("claim_kind") == kind for p in plan.values()),
+                    "covered": sum(plan[c["id"]].get("claim_kind") == kind and c["covered"] for c in cells)}
+                    for kind in sorted(CLAIM_KINDS)},
+                "meaning": "Task-defined types and exact-criterion bindings; claim kinds distinguish evidence roles, not aesthetic categories. Labels cannot prove evidence truth or actual effect."},
             "meaning": "Checks declared coverage, inspection metadata and local hashes; cannot prove the inventory is exhaustive, inspection occurred, or a design judgment is correct."}
 
 

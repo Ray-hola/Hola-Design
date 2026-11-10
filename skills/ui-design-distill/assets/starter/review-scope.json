@@ -1,5 +1,8 @@
 {
   "claim": "local",
+  "task_kind": "original",
+  "capabilities": [],
+  "objectives": [],
   "summary": "",
   "subjects": [],
   "contexts": [],

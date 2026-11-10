@@ -26,6 +26,10 @@ Resolve `SKILL_ROOT` to this folder. Core tools: Python 3.9+ standard library. L
 
 ## LOOP gate
 
+Use [task-defined assessment](references/loop/assessment.md): choose and revise
+judgment types and criteria for this task; distinguish technical checks, design
+judgments and actual effects. Scene checklists are coverage responsibilities.
+
 **Read [execution.md](references/loop/execution.md) now.** Select DISTILL, APPLY,
 REPAIR or MAINTAIN there. For reference learning, initialize the profile/journal
 before extraction; follow the three-loop transitions even when only updating notes

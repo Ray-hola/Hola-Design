@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 
-from test_integrity_gate import build, load, REPO, CONTEXTS, SCENES
+from test_integrity_gate import build, bind_fixture, load, REPO, CONTEXTS, SCENES
 
 
 def whole_fixture(tools, root, kind="original", capabilities=()):
@@ -57,6 +57,7 @@ def whole_fixture(tools, root, kind="original", capabilities=()):
             "artifact": "out.jpg", "differs_from_source": "Different content", "evaluator": "author", "source_access": []}
     if spec["scene"] == "web":
         scope["viewport_widths"] = {"wide": 800, "phone": 801}
+    bind_fixture(journal, tools)
     journal["exit_assessment"]["review_sha256"] = tools.review_fingerprint(journal)
     return journal, profile
 
@@ -139,10 +140,12 @@ class TaskContract(unittest.TestCase):
 
     def test_unscoped_rounds_do_not_upgrade_knowledge_acceptance(self):
         tools = load("ui")
-        journal, profile = whole_fixture(tools, self.root, "distill")
-        journal["review_scope"]["task_kind"] = "original"
-        journal["review_scope"]["dimensions"] = {"design": journal["review_scope"]["dimensions"]["design"]}
-        journal["review_plan"] = [p for p in journal["review_plan"] if p["loop"] == "design"]
+        journal, profile = whole_fixture(tools, self.root, "original")
+        extra, _ = whole_fixture(tools, self.root, "distill")
+        # Add unscoped claims, without redefining the original task/goal or
+        # deleting questions from a previously broader completed fixture.
+        journal["rounds"] += [r for r in extra["rounds"] if r["loop"] != "design"]
+        journal["transfer_task"] = extra["transfer_task"]
         result = self.validate(tools, journal, profile)
         self.assertEqual(result["loop_exit"]["state"], "PASS", result)
         self.assertEqual(set(result["loops"].values()), {"accepted"})
@@ -186,9 +189,9 @@ class TaskContract(unittest.TestCase):
 
     def test_historical_records_remain_readable_without_new_acceptance(self):
         tools = load("ui")
-        for missing in ["checklist_sha256", "task_kind", "capabilities"]:
+        for missing in ["checklist_sha256", "assessment_contract", "task_kind", "capabilities"]:
             journal, profile = whole_fixture(tools, self.root)
-            del (journal if missing == "checklist_sha256" else journal["review_scope"])[missing]
+            del (journal if missing in {"checklist_sha256", "assessment_contract"} else journal["review_scope"])[missing]
             result = self.validate(tools, journal, profile)
             self.assertTrue(result["valid"], result["errors"])
             self.assertEqual(result["loop_exit"]["state"], "UNVERIFIED")

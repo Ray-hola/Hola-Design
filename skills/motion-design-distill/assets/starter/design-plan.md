@@ -2,6 +2,11 @@
 
 Template — fill with the actual brief and inspected evidence.
 
+Choose task-specific assessment types and criteria using
+`references/loop/assessment.md`. Separate technical checks, design judgments and
+actual effects. Types can change; preserve the prior questions, reason and affected
+rechecks. No six-category or other fixed aesthetic taxonomy is required.
+
 ## Outcome and existing system
 
 Record the actual user goal, applicable profile rule IDs and implementation owner.

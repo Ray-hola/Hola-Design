@@ -71,3 +71,7 @@ design-quality certificate. Do not claim independent transfer from an author run
 Before sharing inspect the actual files for private data and source rights.
 Packaging copies data without redaction. Keep restricted material local, retain
 licenses/attribution, and separate design acceptance from publication clearance.
+
+Read `references/loop/assessment.md` before choosing task-specific types and
+criteria. Separate technical checks, design judgments and actual effects; preserve
+prior questions and recheck affected claims when standards change.

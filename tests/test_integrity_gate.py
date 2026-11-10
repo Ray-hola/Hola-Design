@@ -38,6 +38,25 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def bind_fixture(journal, tools):
+    """Synthetic fixtures only; not a migration/approval helper for real records."""
+    for item in journal["review_plan"]:
+        item.setdefault("assessment_type", "Synthetic task-specific relationship")
+        item.setdefault("claim_kind", "design")
+    plans = {p["id"]: p for p in journal["review_plan"]}
+    for evidence in journal["evidence"]:
+        if "coverage_ids" in evidence:
+            evidence["claim_kind"] = "design"
+            evidence["criteria_sha256"] = {pid: tools.coverage_tools.criterion_fingerprint(plans[pid])
+                for pid in evidence["coverage_ids"] if pid in plans}
+    objectives = journal['review_scope'].setdefault('objectives',[
+        {'id':'fixture-goal','requirement':'Synthetic original task requirement','source':'Synthetic test brief'}])
+    journal['exit_assessment']['gates']['intent']['objectives'] = [
+        {'id':o['id'],'result':'met','objective_sha256':tools.fingerprint(o),
+         'plan_ids':list(plans),'evidence_ids':[e['id'] for e in journal['evidence'] if 'coverage_ids' in e],
+         'observation':'Synthetic completed task fixture, not a real design acceptance'} for o in objectives]
+
+
 def build(tools, root):
     spec = tools.checklist()
     for name, body in {"src.html": "<svg/>", "out.jpg": "export", "wide.png": "capture-wide", "phone.png": "capture-phone"}.items():
@@ -90,6 +109,8 @@ def build(tools, root):
         exports=[{"output": "out.jpg", "sources": ["src.html"], "method": "Rendered and compared", "plan_ids": ["whole-wide"],
                   "evidence_ids": ["e-wide"], "observation": "Export matches the source composition", "result": "matches"}])
     journal["exit_assessment"] = assessment
+    bind_fixture(journal, tools)
+    journal["exit_assessment"]["review_sha256"] = tools.review_fingerprint(journal)
     return journal, profile
 
 
@@ -317,6 +338,7 @@ class Friction(unittest.TestCase):
         journal["review_scope"]["dimensions"]["design"].append("visual")
         journal["review_plan"].append({"id": "visual-wide", "loop": "design", "dimension": "visual",
             "subjects": ["title"], "context": "wide", "method": "visual", "level": "detail",
+            "assessment_type": "Synthetic title expression", "claim_kind": "design",
             "criterion": "The title matches the inspected reference state"})
         for benchmark in journal["benchmarks"]:
             if benchmark["id"] == "design.visual":

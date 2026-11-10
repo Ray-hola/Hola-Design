@@ -87,6 +87,18 @@ class AssetLibrary(unittest.TestCase):
                 self.asset = {**original, field: value}; self.save()
                 self.assertFalse(tools.run('build', self.library)['valid'])
 
+    def test_superseded_acceptance_is_retained_and_history_refs_are_checked(self):
+        old={'package_id':'fixture','file':'acceptance.json'}
+        self.asset['acceptance_history']=[old];self.save();self.build()
+        self.asset['acceptance_history'][0]['file']='missing-prior.json';self.save()
+        self.assertFalse(tools.run('check',self.library)['valid'])
+
+    def test_optional_effect_role_distinguishes_technical_results_from_benefits(self):
+        self.asset['effects'][0]['claim_kind']='technical';self.save();self.build()
+        self.assertIn('技术事实',(self.library/'catalog.md').read_text())
+        self.asset['effects'][0]['claim_kind']='automatically-beautiful';self.save()
+        self.assertFalse(tools.run('check',self.library)['valid'])
+
     def test_malformed_top_level_records_return_validation_errors(self):
         write(self.library / 'assets/component.fixture/asset.json', [])
         self.assertIn('asset object required', ' '.join(tools.run('build', self.library)['errors']))

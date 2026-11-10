@@ -1,4 +1,4 @@
-# Three-loop protocol · v1.5
+# Three-loop protocol · v1.6
 
 Read this before extracting from any source, and again before reviewing a
 distillation or generated design. The scene checklist
@@ -18,6 +18,11 @@ objection, run `reopen` against the affected executable journals before repair;
 changing only a summary cannot revoke their old acceptance.
 
 ## Benchmarks and freedom
+
+Use [task-defined assessment](assessment.md). Types of judgment and specific
+criteria may change. Scene checklist dimensions are coverage responsibilities,
+not a fixed assessment taxonomy. Preserve user constraints and trustworthy
+reasoning rather than one set of aesthetic answers.
 
 Define concrete brief/source criteria for each applicable dimension. Separate
 real task constraints, conditional learned relationships and challengeable

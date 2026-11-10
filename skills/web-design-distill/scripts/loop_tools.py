@@ -63,6 +63,12 @@ def exit_template(journal):
     result["gates"]["quality"]["plan_ids"] = []
     result["gates"]["challenge"].update(objection="", response="", tests=[])
     scope = journal.get("review_scope") if isinstance(journal.get("review_scope"), dict) else {}
+    result["gates"]["quality"]["claim_kind"] = "design" if "design" in scope.get("dimensions", {}) else "technical"
+    objectives = scope.get("objectives", [])
+    result["gates"]["intent"]["objectives"] = [
+        {"id":o.get("id"),"objective_sha256":fingerprint(o),"result":"unknown",
+         "plan_ids":[],"evidence_ids":[],"observation":""}
+        for o in objectives if isinstance(o, dict)] if isinstance(objectives, list) else []
     contexts = scope.get("contexts") if isinstance(scope.get("contexts"), list) else []
     plan = {p.get("id") for p in journal.get("review_plan", []) if isinstance(p, dict)}
     integrity_ids = integrity_plan_ids(journal)
@@ -93,7 +99,8 @@ def integrity_plan(journal):
             if pid not in known:
                 plan.append({"id": pid, "loop": "design", "dimension": "integrity",
                              "subjects": list(scope["subjects"]), "parts": [], "context": context,
-                             "method": "visual", "level": level, "criterion": ""})
+                             "method": "visual", "level": level, "criterion": "",
+                             "assessment_type": "", "claim_kind": "design"})
     return result
 
 
@@ -123,7 +130,9 @@ def reopen(journal, spec, loop, dimension, plan_ids, reason, source="reviewer", 
                  "summary":"Unresolved objection: " + reason,"plan_ids":list(plan_ids),
                  "required_probe_method":probe_method})
     result.setdefault("rounds", []).append({"id":rid,"loop":loop,"checks":checks,
-        "source":source,"revoked_exit_assessment":result.get("exit_assessment")})
+        "source":source,"prior_criteria":[copy.deepcopy(plans[pid]) for pid in plan_ids],
+        "prior_objectives":copy.deepcopy(result.get("review_scope", {}).get("objectives", [])),
+        "revoked_exit_assessment":result.get("exit_assessment")})
     result["exit_assessment"] = None
     return result
 
@@ -148,6 +157,12 @@ def exit_gate(journal, result, profile_verified=False, artifact_root=None):
         work.append("A scoped loop still has a failed check")
     if scope.get("claim") == "whole_deliverable" and any(result.get("loops", {}).get(loop) != "accepted" for loop in dimensions):
         gaps.append("Whole-deliverable exit requires acceptance of every scoped loop")
+    if scope.get("claim") == "whole_deliverable":
+        completion = result.get("task_completion", {})
+        if completion.get("state") == "HOLD":work.extend(completion.get("reasons", []))
+        elif completion.get("state") != "PASS":
+            gaps.append("Whole-deliverable exit needs completion of the original task, not only its chosen review scope")
+            gaps.extend(completion.get("reasons", [])[:6])
     if assessment.get("revision_id") != journal.get("delivery_revision") or not assessment.get("revision_id"):
         gaps.append("Exit assessment is not bound to the final revision")
     if assessment.get("review_sha256") != review_fingerprint(journal):
@@ -203,6 +218,9 @@ def exit_gate(journal, result, profile_verified=False, artifact_root=None):
     focus = focus if isinstance(focus, list) and all(isinstance(x, str) for x in focus) else []
     if not focused_refs(focus, quality.get("evidence_ids")):
         gaps.append("Quality needs plan_ids and evidence covering each exact question/context")
+    if journal.get("assessment_contract") == 1 and "design" in dimensions:
+        if quality.get("claim_kind") != "design" or not focus or any(plan.get(pid, {}).get("claim_kind") != "design" for pid in focus):
+            gaps.append("Design quality requires design questions and corresponding design evidence; technical green cannot establish expression quality")
     weakest = quality.get("weakest_subject")
     if not any(pid in plan and plan[pid].get("level") == "relation" and weakest in plan[pid].get("subjects", []) for pid in focus):
         gaps.append("Quality must examine the weakest subject's relationship, not only its presence/readability")
@@ -220,6 +238,11 @@ def exit_gate(journal, result, profile_verified=False, artifact_root=None):
 
     def baseline_bound(eid, pid):
         e = evidence.get(eid, {})
+        if journal.get("assessment_contract") == 1:
+            bindings = e.get("criteria_sha256")
+            if (e.get("claim_kind") != plan[pid].get("claim_kind") or
+                not isinstance(bindings, dict) or bindings.get(pid) != coverage_tools.criterion_fingerprint(plan[pid])):
+                return False
         if not (e.get("observed") is True and e.get("context") == plan[pid].get("context")
                 and e.get("method") == plan[pid].get("method") and e.get("inspection") in {"inspected", "executed"}
                 and (e.get("method") != "visual" or e.get("inspection") == "inspected")
@@ -298,7 +321,7 @@ def checklist():
 
 
 def initial(profile, spec):
-    return {"version": 2, "scene": spec["scene"], "profile_sha256": fingerprint(profile),
+    return {"version": 2, "assessment_contract": 1, "scene": spec["scene"], "profile_sha256": fingerprint(profile),
             "checklist_sha256": fingerprint(spec),
             "budget": {"mode": "adaptive", "max_total_repairs": None, "max_repairs_per_loop": None},
             "review_scope": None, "review_plan": [], "revisions": [], "delivery_revision": None,
@@ -489,14 +512,19 @@ def validate(journal, spec, profile=None, artifact_root=None):
             "experiments": {"recorded": len(experiments), "pending": pending_experiments},
             "evaluator": journal.get("transfer_task", {}).get("evaluator") if isinstance(journal.get("transfer_task"), dict) else None,
             "meaning": "Checks journal claims and coverage, not evidence truth, aesthetics, causal attribution or evaluator independence."}
+    result["task_completion"] = coverage_tools.objective_audit(journal, coverage)
     result["loop_exit"] = exit_gate(journal, result, profile_verified=profile is not None, artifact_root=artifact_root)
     result["status_objects"] = {"loop_exit": "current_task_review_for_declared_scope",
                                 "stop": "current_task_review_for_declared_scope",
                                 "release_state": "three_loop_knowledge_acceptance_for_recorded_scope"}
+    result["status_objects"]["task_completion"] = "original_task_objectives_not_only_review_scope"
     result["loop_exit"]["task_kind"] = scope.get("task_kind")
     if result["loop_exit"]["state"] == "PASS":
         result["stop"] = "accepted_for_recorded_scope"
     else:
+        if scope.get("claim") == "whole_deliverable" and result["task_completion"]["state"] == "PASS":
+            result["task_completion"]["state"] = result["loop_exit"]["state"]
+            result["task_completion"]["reasons"].append("Whole-task completion is not established while required review remains unresolved")
         result["release_state"] = "draft"
         if result["stop"] == "accepted_for_recorded_scope":result["stop"] = "exit_assessment_remaining"
     return result
@@ -504,7 +532,7 @@ def validate(journal, spec, profile=None, artifact_root=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("operation", choices=["init", "validate", "finish", "fingerprint", "snapshot", "exit-template", "reopen", "integrity-plan"])
+    p.add_argument("operation", choices=["init", "validate", "finish", "fingerprint", "snapshot", "exit-template", "criteria-template", "reopen", "integrity-plan"])
     p.add_argument("input", type=Path)
     p.add_argument("--profile", type=Path)
     p.add_argument("--out", type=Path)
@@ -559,6 +587,12 @@ def main():
             if args.out:
                 with args.out.open("x", encoding="utf-8") as file:
                     json.dump(result, file, ensure_ascii=False, indent=2);file.write("\n")
+        elif args.operation == "criteria-template":
+            if not isinstance(data, dict) or not isinstance(data.get("review_plan"), list):
+                raise ValueError("Journal with review_plan required")
+            result = {"criteria_sha256": {item["id"]: coverage_tools.criterion_fingerprint(item)
+                for item in data["review_plan"] if isinstance(item, dict) and isinstance(item.get("id"), str)},
+                "meaning": "Question fingerprints only. Attach to evidence after actual inspection; this does not renew observations or acceptance."}
         elif args.operation == "fingerprint":
             if not isinstance(data, dict) or data.get("scene") != spec["scene"]:
                 raise ValueError("Profile scene mismatch")
