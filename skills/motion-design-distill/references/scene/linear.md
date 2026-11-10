@@ -6,6 +6,10 @@ to choose it. Original work starts with the message and shot/reveal ideas; an
 existing asset library is optional. Interactive playback controls are a separate
 UX Motion/host scope, even when the underlying film remains linear.
 
+For shot-based production, page capture, sound alignment or editable handoff, read
+[video-production.md](video-production.md). It includes conditional mechanisms and
+the evidence boundary between a source index, reconstruction and operating editor.
+
 Define the message, audience, viewing context and real content before effects.
 Select aspect, duration range, FPS, color/alpha requirements, sound/caption needs
 and editable/final formats. Verify the renderer can deliver them; keep missing
