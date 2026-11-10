@@ -46,6 +46,13 @@ This router does not implement extraction or authorize external actions.
 - Distillation: DISTILL with REMIX, then conditional rules, new-content design
   and feedback. Reconstruction alone does not establish learning transfer.
 
+When a task supplies an asset library, optionally browse its `catalog.md`, then
+read only the useful asset records, API guides, previews and acceptance scope.
+Choose reuse, adaptation or original design from the current brief. An absent
+library path or unsuitable assets do not block original work or require REMIX.
+Library registration and metadata checks do not renew design acceptance. Sources
+and authors belong in provenance metadata, not in the task's asset-selection route.
+
 REMIX acquires, reconstructs and checks a specific reference. Recording is only
 its dynamic acquisition branch. For mixed work, route each component; ordinary
 repair or critique needs REMIX only for source fidelity or new learning. Use the
