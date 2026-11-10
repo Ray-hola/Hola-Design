@@ -282,7 +282,7 @@ def package(profile, source, review, output_root, name, description_file, journa
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Destination exists: {destination}")
     skill_root = Path(__file__).resolve().parents[1]
-    if with_catalog and (domain.SCENE == "ppt" or not (skill_root / "vendor/ui-ux-pro-max").is_dir()):
+    if with_catalog and (domain.SCENE not in {"ui", "web"} or not (skill_root / "vendor/ui-ux-pro-max").is_dir()):
         raise ValueError("--with-catalog requires a UI/web branch with its optional catalog")
     # Validate artifact paths before creating any output. Keep the package relocatable.
     artifacts = []
@@ -326,6 +326,23 @@ def package(profile, source, review, output_root, name, description_file, journa
         shutil.copy2(skill_root / "scripts/capture_artifact.py", stage / "scripts/capture_artifact.py")
         shutil.copy2(skill_root / "scripts/collect_font.py", stage / "scripts/collect_font.py")
         shutil.copy2(skill_root / "scripts/principles.py", stage / "scripts/principles.py")
+        shutil.copy2(skill_root / "scripts/motion_tools.py", stage / "scripts/motion_tools.py")
+        for helper in ["record_window.py", "native_window_recorder.swift", "inspect_recording.py"]:
+            shutil.copy2(skill_root / "scripts" / helper, stage / "scripts" / helper)
+        if (skill_root / "vendor/reanimate").is_dir():
+            vendor = skill_root / "vendor/reanimate"
+            manifest = json.loads((vendor / "UPSTREAM.json").read_text())
+            for item in manifest["files"]:
+                relative = Path(item["path"])
+                source = vendor / relative
+                if (relative.is_absolute() or ".." in relative.parts or
+                    any(p.is_symlink() for p in [source, *source.parents]) or
+                    hashlib.sha256(source.read_bytes()).hexdigest() != item["sha256"]):
+                    raise ValueError("Invalid pinned Reanimate source: " + str(relative))
+                target = stage / "vendor/reanimate" / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+            shutil.copy2(vendor / "UPSTREAM.json", stage / "vendor/reanimate/UPSTREAM.json")
         shutil.copytree(skill_root / "assets/starter", stage / "assets/starter")
         for filename in ["LICENSE-APACHE", "LICENSE", "NOTICE"]:
             if (skill_root / filename).is_file():
