@@ -123,6 +123,23 @@ class AssetLibrary(unittest.TestCase):
         self.asset['rules'][0]['owner'] = 'motion'; self.save()
         self.assertIn('rule owner mismatch', ' '.join(tools.run('build', self.library)['errors']))
 
+    def test_motion_usage_is_optional_and_does_not_create_acceptance(self):
+        self.build()
+        self.asset['scenes'].append('motion')
+        for usages in [['ux'], ['video'], ['ux', 'video']]:
+            self.asset['motion_usage'] = usages; self.save(); self.build()
+            catalog = (self.library / 'catalog.md').read_text()
+            self.assertIn('Motion', catalog)
+            self.assertEqual(self.asset['effects'][0]['status'], 'declared')
+
+    def test_motion_usage_requires_a_known_branch_and_motion_scene(self):
+        self.asset['motion_usage'] = ['ux']; self.save()
+        self.assertIn('requires the motion scene', ' '.join(tools.run('build', self.library)['errors']))
+        self.asset['scenes'].append('motion')
+        for usages in [[], ['unknown'], ['ux', 'ux']]:
+            self.asset['motion_usage'] = usages; self.save()
+            self.assertFalse(tools.run('build', self.library)['valid'])
+
     def test_observed_effect_cannot_upgrade_declared_evidence(self):
         self.asset['effects'][0]['status'] = 'observed'; self.save()
         self.assertIn('cannot upgrade', ' '.join(tools.run('build', self.library)['errors']))

@@ -6,6 +6,8 @@ local packages by manifest hash, authors, sources and evidence. Asset records
 declare name/scenes, what/when/how/effects, avoid, preview, rules, sources and an
 acceptance reference. References use package_id/file; hashes come from the pinned
 manifest. Effects reuse observed/declared/inferred/unknown/proposed semantics.
+Optional motion_usage lists ux/video under the motion scene; it describes use,
+not acceptance or this task's delivery capabilities.
 Only build writes catalog.md. check is read-only. Neither command issues design
 acceptance or is a prerequisite for original design work.
 """
@@ -161,6 +163,10 @@ class Library:
                 for key in ["name", "what"]:text(asset.get(key), key)
                 strings(asset.get("scenes"), "scenes")
                 require(all(s in SCENES for s in asset["scenes"]), "unknown scene")
+                if "motion_usage" in asset:
+                    strings(asset["motion_usage"], "motion_usage")
+                    require("motion" in asset["scenes"], "motion_usage requires the motion scene")
+                    require(all(v in {"ux", "video"} for v in asset["motion_usage"]), "unknown motion usage")
                 strings(asset.get("when"), "when"); strings(asset.get("avoid"), "avoid", empty=True)
                 how = asset.get("how"); require(isinstance(how, dict), "how object required")
                 strings(how.get("steps"), "how.steps"); text(how.get("export"), "how.export")
@@ -205,7 +211,9 @@ class Library:
                 "| 资产 | 什么时候用 | 用什么 | 怎么用 | 有什么效果 |", "| --- | --- | --- | --- | --- |"]
         for asset in self.assets:
             effect = asset["effects"][0]
-            body.append("| " + " | ".join(["[" + safe(asset["name"]) + "](assets/" + asset["id"] + "/asset.json)",
+            usage = " / ".join("UX Motion" if v == "ux" else "Video Motion" for v in asset.get("motion_usage", []))
+            label = "[" + safe(asset["name"]) + "](assets/" + asset["id"] + "/asset.json)" + (" · " + usage if usage else "")
+            body.append("| " + " | ".join([label,
                 safe(asset["when"][0]), safe(asset["what"]), "[API](" + self.link(asset["how"]["guide"]) + ") · [预览](" + self.link(asset["preview"]) + ")",
                 safe(effect["value"] if effect["value"] is not None else "未知") + " · " + effect["status"]]) + " |")
         body += ["", "步骤、依赖、规则、使用边界和验收引用见各资产记录；作者与许可见[来源元数据](provenance.json)。",

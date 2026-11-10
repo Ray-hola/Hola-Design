@@ -6,7 +6,10 @@ Create a working profile and journal before interpretation; the existing helpers
 allow incomplete records for continuing work, not a completed-learning claim.
 
 1. Record audience, meaning, medium, platform and actual output requirements.
-   Choose interactive or linear; map each part of mixed work separately.
+   Choose [UX Motion](interactive.md) for interaction-driven expression or
+   [Video Motion](linear.md) for authored sequences; map mixed work separately.
+   Keep actual delivery recorded as interactive/linear/mixed. Source recordings
+   do not select a branch or prove original-product operations.
 2. For reference work inspect the real sequence and source annotations. Record
    time/FPS/viewport, crop, repeated/dropped frames, occlusions and unknowns.
    Use overview frames to find phases, then inspect fast changes more closely.

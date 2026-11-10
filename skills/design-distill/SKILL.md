@@ -35,6 +35,9 @@ This router does not implement extraction or authorize external actions.
   recovery; motion owns the changing visual channels. Keep components and their
   shared data flow composed. UX is not a synonym for animation. Apply the same
   ownership rule to web/PPT + motion, retaining page/slide logic in its scene.
+- Within motion, choose UX Motion for interaction-driven expression and Video
+  Motion for authored sequences. Route by requested outcome, not MP4/HTML input;
+  mixed work can require both internal branches of the same motion skill.
 - IF a sibling is absent: report the exact missing branch; do not improvise its
   implementation. Install the sibling scene folders to use this router.
 

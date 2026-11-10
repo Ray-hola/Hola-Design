@@ -10,8 +10,8 @@ content continuity and whether the selected rhythm helps the actual message.
 Inspect the weakest relationship against a plausible alternative. Keep calm or
 static output when motion would add cost without serving this task.
 
-For interactive output evaluate the real main/recovery path, interruption,
-reversal, disposal, reduced motion and domain/focus continuity. For linear output
+For UX Motion / interactive output evaluate the real main/recovery path, interruption,
+reversal, disposal, reduced motion and domain/focus continuity. For Video Motion / linear output
 play the full exported sequence and evaluate temporal reading, shot/camera/cut
 relationships, optional audio/captions and the actual delivery specification.
 Use difficult content only where it can change the selected rule.

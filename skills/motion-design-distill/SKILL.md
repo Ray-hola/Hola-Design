@@ -4,6 +4,7 @@ description: >-
   Design original motion, reproduce a temporal reference, or distill motion into
   reusable rules. Use for interactive interface animation, web/slide transitions,
   kinetic typography, motion graphics, product films and other visual sequences.
+  Choose UX Motion for interaction or Video Motion for authored sequences.
   Separate event-driven behavior from linear editing; product task logic remains
   with UI, page logic with web, and slide narrative with PPT.
 ---
@@ -48,14 +49,22 @@ purpose. Do not turn one successful effect into a universal duration or style.
 
 ## 1. Set delivery and ownership
 
-Read [workflow](references/scene/workflow.md) and choose the relevant branch:
+Read [workflow](references/scene/workflow.md) and choose the relevant branch by
+the requested output, not the source file extension. Both branches support
+original design, scoped replication and distillation; asset lookup is optional.
 
-- [Interactive motion](references/scene/interactive.md): actual events, state
+- [UX Motion / interactive motion](references/scene/interactive.md): actual events, state
   changes, interruption and return paths. UI owns business state, task outcomes
   and focus; motion owns the changing visual expression of those states.
-- [Linear motion](references/scene/linear.md): authored sequence, cuts, camera,
+- [Video Motion / linear motion](references/scene/linear.md): authored sequence, cuts, camera,
   typography, rhythm and optional sound cues. A product film cannot establish the
   demonstrated application's actual triggers or backend behavior.
+
+These are two internal workflows, not new skills, modes or LOOPs. They share
+timing, trajectory and reconstruction tools. Mixed work scopes both: interactive
+video controls need UX Motion and their host, while its authored sequence needs
+Video Motion. Keep existing interactive/linear delivery fields and journal
+capabilities; a branch label does not replace their actual delivery declaration.
 
 Load a sibling UI/web/PPT skill only when its domain is part of the assignment.
 If absent, retain the domain gap explicitly. Local motion helpers work without

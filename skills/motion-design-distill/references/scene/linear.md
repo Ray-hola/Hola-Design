@@ -1,4 +1,10 @@
-# Linear motion, films and motion graphics
+# Video Motion: films, motion graphics and authored sequences
+
+Design an authored temporal message: product films, titles, explainers and other
+linear sequences. An HTML renderer may deliver this branch; MP4 is not required
+to choose it. Original work starts with the message and shot/reveal ideas; an
+existing asset library is optional. Interactive playback controls are a separate
+UX Motion/host scope, even when the underlying film remains linear.
 
 Define the message, audience, viewing context and real content before effects.
 Select aspect, duration range, FPS, color/alpha requirements, sound/caption needs

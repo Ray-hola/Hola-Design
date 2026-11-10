@@ -4,6 +4,19 @@ Choose `interactive`, `linear` or explicitly scoped `mixed` delivery. Medium and
 file extension do not settle it: an MP4 can record interactive behavior, and an
 HTML canvas can play a linear film.
 
+The skill calls its internal branches **UX Motion** and **Video Motion**. These
+name the design workflow, not a replacement schema or evidence status. UX Motion
+primarily handles interactive expression; Video Motion handles authored sequences.
+Mixed work can need both. Use the requested output to route: a recorded interface
+interaction can inform UX Motion, while a film showing that interface is Video
+Motion. Neither transfers the host's business state or focus policy into motion.
+
+Optional library `motion_usage: ["ux"]`, `["video"]` or both describes intended
+asset use only. It requires the motion scene and does not renew acceptance or
+derive this task's capabilities from a source. UI-derived component references
+are not evidence for film pacing, camera, soundtrack or caption design; create
+and review those when a Video Motion task needs them.
+
 For interactive output the host domain owns objects, state truth, permission,
 validation, recovery and focus. Motion consumes authoritative state and expresses
 change; animation completion is not business success. Agree stable subject IDs,

@@ -1,4 +1,10 @@
-# Interactive motion
+# UX Motion: interactive motion
+
+Design dynamic expression for actual input and state changes. A recorded tutorial
+can be a source for this branch; the requested interaction determines the route.
+For original work start from the task/state relationship without requiring an
+asset or reference reconstruction. UX here means interaction motion, while the
+host owns task logic, information architecture, state truth and focus policy.
 
 Start with authoritative state and a meaningful trigger: focus, hover, input,
 scroll or a completed domain action. Record the UI contract before timing it:
