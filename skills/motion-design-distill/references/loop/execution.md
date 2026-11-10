@@ -76,8 +76,10 @@ Before source extraction in DISTILL, and before making an output in APPLY:
    and the scene's `references/records/profile.md`. An incomplete working
    profile is not yet a packageable profile. APPLY: use `references/profile.json`
    when a consumer skill is supplied; otherwise use the task-local profile above.
-3. Initialize the journal with the actual profile. Declare subjects, contexts,
-   applicable dimensions and review plan before judging them. Do not fill passed
+3. Initialize the journal with the actual profile. In `review_scope` declare
+   `task_kind`, this delivery's `capabilities` (including `[]` for static work),
+   subjects, contexts, applicable dimensions and review plan as specified in
+   [review-closure.md](review-closure.md), before judging them. Do not fill passed
    judgments in bulk. Private sources still need records, stored privately.
 
 ```bash
@@ -174,6 +176,12 @@ BLOCKED or INTERRUPTED. No journal means UNVERIFIED. Then state:
 
 Use the tool's result rather than a self-issued completion badge. Report maintenance
 checks separately. A record validator cannot verify truth, taste or independence.
+Callers must inspect `loop_exit.scope`, `loop_exit.task_kind` and `release_state`,
+not only the process exit code. `finish` can return zero for a completed local
+review within a distillation task while knowledge acceptance remains draft. That
+does not establish whole-task or full DISTILL acceptance. Historical journals
+missing the task declaration or checklist fingerprint stay readable, but cannot
+receive a new PASS under the current protocol without the missing review binding.
 
 ## Sharing boundary
 

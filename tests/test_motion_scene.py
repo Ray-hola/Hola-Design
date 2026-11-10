@@ -83,6 +83,51 @@ class MotionScene(unittest.TestCase):
         self.assertFalse(errors)
         self.assertTrue(any(x["code"] == "motion-partial" for x in result["issues"]))
 
+    def test_empty_rule_content_is_rejected_and_unknown_is_explicit(self):
+        value = profile()
+        rule = {"id": "rule", "status": "declared", "evidence_ids": ["e"]}
+        value["motion_rules"] = [rule]
+        for content in [None, "", "   "]:
+            rule["value"] = content
+            _, errors = self.validate_profile(value)
+            self.assertIn("text", errors)
+        del rule["value"]
+        _, errors = self.validate_profile(value); self.assertIn("text", errors)
+        rule.update(status="unknown", value=None, evidence_ids=[])
+        _, errors = self.validate_profile(value); self.assertFalse(errors)
+
+    def test_observed_structured_timing_needs_temporal_evidence(self):
+        value = profile()
+        for key in ["sequences", "tracks", "cues"]:
+            value.pop(key)
+        value["motion_rules"] = [{"id": "rule", "status": "observed", "evidence_ids": ["e"],
+                                  "value": "Travel between the declared poses", "duration_ms": 500}]
+        value["evidence"][0]["method"] = "screenshot"
+        _, errors = self.validate_profile(value); self.assertIn("temporal-not-observed", errors)
+        value["evidence"][0]["method"] = "recording"
+        _, errors = self.validate_profile(value); self.assertFalse(errors)
+        value["evidence"][0].update(method="source-code", status="declared")
+        value["motion_rules"][0]["status"] = "declared"
+        _, errors = self.validate_profile(value); self.assertFalse(errors)
+
+    def test_structured_timing_values_are_finite_nonnegative_numbers(self):
+        value = profile()
+        value["motion_rules"] = [{"id": "rule", "status": "declared", "evidence_ids": ["e"], "value": "Timing proposal"}]
+        for field in ["duration_ms", "delay_ms", "stagger_ms"]:
+            for time in [-1, True, float("inf"), float("nan"), "500"]:
+                rule = value["motion_rules"][0]; rule[field] = time
+                _, errors = self.validate_profile(value); self.assertIn("motion-time", errors)
+                del rule[field]
+        value["motion_rules"][0]["duration_ms"] = 0
+        _, errors = self.validate_profile(value); self.assertFalse(errors)
+
+    def test_prose_timing_warns_without_claiming_semantic_detection(self):
+        value = profile()
+        value["motion_rules"] = [{"id": "rule", "status": "declared", "evidence_ids": ["e"], "value": "持续 500ms"}]
+        result, errors = self.validate_profile(value)
+        self.assertFalse(errors)
+        self.assertTrue(any(i["code"] == "unstructured-timing" for i in result["issues"]))
+
     def test_package_preserves_tracks_and_rejects_unrelated_catalog(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); source = root / "profile.json"; source.write_text(json.dumps(profile()))

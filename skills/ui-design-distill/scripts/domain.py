@@ -2,6 +2,7 @@
 SCENE = "ui"
 USE_CASE = "product interfaces, task flows and component states"
 DESIGN_RECORDS = ("visual_rules", "interaction_rules", "screens", "components", "states", "transitions", "tasks")
+RULE_TEXT_FIELDS = {"interaction_rules": ("value",)}
 
 
 def consumer_scope(profile):

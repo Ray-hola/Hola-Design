@@ -53,6 +53,26 @@ class InterfaceOwnership(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertTrue(any(x["code"] == "status-upgrade" for x in json.loads(run.stdout)["issues"]))
 
+    def test_empty_interaction_content_is_rejected(self):
+        for value in [None, "", "   "]:
+            self.profile["interaction_rules"][0]["value"] = value
+            run = self.run_profile("validate")
+            self.assertNotEqual(run.returncode, 0, run.stdout)
+        del self.profile["interaction_rules"][0]["value"]
+        self.assertNotEqual(self.run_profile("validate").returncode, 0)
+
+    def test_ui_intent_timer_does_not_inherit_motion_evidence_requirements(self):
+        self.profile["evidence"][0].update(status="observed", method="inspection")
+        self.profile["interaction_rules"][0].update(status="observed", duration_ms=300,
+                                                   value="Keep menu intent for the recorded guard interval")
+        run = self.run_profile("validate")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_unknown_rule_content_can_remain_explicitly_unknown(self):
+        self.profile["interaction_rules"][0].update(status="unknown", value=None, evidence_ids=[])
+        run = self.run_profile("validate")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

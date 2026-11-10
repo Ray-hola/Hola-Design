@@ -43,3 +43,25 @@ counterevidence.
 
 Do not aggregate unrelated checks into one design score. Report source fidelity,
 content/task suitability, rendering/file correctness and new-task transfer separately.
+
+## Generated references
+
+The profile is the editable source for generated `profile.json`, `coverage.json`,
+`evidence.md`, `patterns.md`, `decisions.json`, `intent.json`, `typefaces.json` and
+`design_cases.json`. Rebuild these projections; hand-authored explanations should
+refer to stable rule IDs rather than maintain a second copy of rule data.
+
+From the installed scene distillation skill, use the original package arguments
+and review/options with `--check` for read-only regeneration comparison:
+
+```bash
+python3 "$SCENE_SKILL_ROOT/scripts/profile_tools.py" package profile.json \
+  --name example-reference --out ./distilled-skills --check
+```
+
+Consumers do not ship this packaging tool. The check compares only the listed
+generated references and returns nonzero on missing/changed projections. It does
+not rewrite them, rebuild handwritten classifications or runtime assets, update
+historical evidence, or issue design acceptance. A fresh package manifest records
+the generator version and source/domain/checklist fingerprints alongside file
+hashes; these identify construction, not renewed acceptance of prior evidence.

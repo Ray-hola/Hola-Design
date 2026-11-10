@@ -9,12 +9,48 @@ alignment, uniform type or regular composition.
 New journals use version 2. Declare `review_scope` before reviewing:
 
 - `claim`: `local` or `whole_deliverable`; give a concrete `summary`.
+- `task_kind`: `original`, `replica`, `distill` or `maintain`. For a whole
+  deliverable, original requires DESIGN; replica requires scoped source
+  DISTILLATION (including fidelity) and DESIGN, without unrelated new-content
+  transfer; distill requires DISTILLATION, new-content DESIGN and FEEDBACK.
+  MAINTAIN uses technical checks and cannot issue a design LOOP completion.
+- `capabilities`: this delivery's `interactive` and/or `audiovisual` capabilities,
+  or `[]` when neither applies. Never infer this from the source profile: a linear
+  reference can inform a new interactive output. These are auditable declarations,
+  not machine discovery of all behavior. Keep `transfer_task` for the actual new
+  task used in FEEDBACK; it does not identify the current task kind.
 - `subjects`: actual text/information groups, components, pages or other objects.
 - `contexts`: relevant widths, states, pages, inputs or delivery environments.
 - `dimensions`: selected dimensions per loop. A whole-deliverable claim cannot
   silently drop the scene's required dimensions.
 - Web responsive review also supplies `viewport_widths` and binds each context to
   its actual CSS viewport width.
+
+Checklist items may use `required_when: ["interactive"]` or `["audiovisual"]`.
+Any listed delivery capability activates the requirement, in addition to fixed
+`required: true`. The same resolution governs scope coverage and rejects
+`not_applicable` for an activated requirement. Unknown conditions/capabilities
+are errors. Local review remains explicitly local and cannot replace whole-task
+acceptance. Describe the applicable behaviors inside the criterion; the capability
+does not invent a focus, cancellation or audio feature the task does not have.
+
+Task kinds describe the requested outcome. Original work can update a task-local
+brief/profile; rebuilding existing knowledge can be MAINTAIN. A profile edit or
+package command alone does not imply new learning. New source-derived learning
+needs DISTILL; report mixed work separately. REPAIR retains the affected task's
+kind, delivery capabilities and history.
+
+`init` binds both `profile_sha256` and `checklist_sha256`. Older journals remain
+readable, but absent task/capability declarations or an absent/changed checklist
+fingerprint cannot inherit current acceptance. Review changed requirements and
+affected evidence before updating bindings and reassessing; changing a hash alone
+does not perform that review. Preserve the prior journal when migrating history.
+
+`finish` labels its status objects: `loop_exit` and `stop` assess the current task's
+declared scope; `release_state` assesses knowledge acceptance across all three
+loops with corresponding coverage. An accepted original task can legitimately
+have a draft knowledge package. Unscoped round claims cannot upgrade knowledge
+acceptance. Read both subjects and the declared task kind when reporting results.
 
 Create `review_plan` items with id, loop, dimension, subjects, context,
 `level=whole|detail|relation`, `method=visual|measurement|interaction|file|semantic`,

@@ -9,6 +9,22 @@ METHODS = {"visual", "measurement", "interaction", "file", "semantic"}
 LEVELS = {"whole", "detail", "relation"}
 VISUAL_DIMENSIONS = {"typography", "whitespace", "hierarchy", "color", "visual", "render"}
 INTEGRITY_ASPECTS = ("content", "continuity", "layering", "whole")
+TASK_LOOPS = {"original": ("design",), "replica": ("distillation", "design"),
+              "distill": ("distillation", "design", "feedback"), "maintain": ()}
+CAPABILITIES = {"interactive", "audiovisual"}
+
+
+def is_required(check, scope):
+    """Resolve fixed/conditional requirements from this delivery, never its source."""
+    fixed = check.get("required", False)
+    conditions = check.get("required_when", [])
+    if type(fixed) is not bool or not isinstance(conditions, list) or any(
+        not isinstance(c, str) or c not in CAPABILITIES for c in conditions
+    ):
+        raise ValueError("Invalid checklist required/required_when declaration")
+    capabilities = scope.get("capabilities", []) if isinstance(scope, dict) else []
+    capabilities = capabilities if isinstance(capabilities, list) else []
+    return fixed or any(c in capabilities for c in conditions)
 
 
 def digest(value):
@@ -58,16 +74,36 @@ def audit(journal, spec, artifact_root=None):
     for field in ["summary", "claim"]:
         if not text(scope.get(field)):errors.append("review_scope needs " + field)
     if scope.get("claim") not in {"local", "whole_deliverable"}:errors.append("Scope claim is local or whole_deliverable")
+    kind = scope.get("task_kind")
+    if kind is None:
+        gaps.append("Declare review_scope.task_kind; historical scope has no current task contract")
+    elif not isinstance(kind, str) or kind not in TASK_LOOPS:
+        errors.append("Task kind must be original, replica, distill or maintain")
+    elif kind == "maintain":
+        gaps.append("MAINTAIN uses technical checks, not a design LOOP completion signal")
+    capabilities = scope.get("capabilities")
+    if capabilities is None:
+        gaps.append("Declare this delivery's review_scope.capabilities, including an empty list for static work")
+    elif (not isinstance(capabilities, list) or any(not isinstance(c, str) or c not in CAPABILITIES for c in capabilities)
+          or len(set(map(str, capabilities))) != len(capabilities)):
+        errors.append("Capabilities must be unique interactive/audiovisual declarations for this delivery")
+    if journal.get("checklist_sha256") is None:
+        gaps.append("Historical journal has no checklist fingerprint; current protocol is unverified")
+    elif journal.get("checklist_sha256") != digest(spec):
+        gaps.append("Checklist fingerprint changed; review the affected requirements before reassessing")
     for field in ["subjects", "contexts"]:
         if not strings(scope.get(field)):errors.append("Scope needs unique nonempty " + field)
     dimensions = scope.get("dimensions", {})
     if not isinstance(dimensions, dict) or not dimensions:
         errors.append("Scope needs dimensions grouped by loop");dimensions = {}
+    if scope.get("claim") == "whole_deliverable" and isinstance(kind, str) and kind in TASK_LOOPS:
+        missing = set(TASK_LOOPS[kind]) - set(dimensions)
+        if missing:errors.append("Whole-deliverable " + kind + " scope omitted required loops: " + ", ".join(sorted(missing)))
     for loop, dims in dimensions.items():
         known = {x["id"] for x in spec.get(loop, [])}
         if not strings(dims) or any(x not in known for x in dims):errors.append("Unknown/empty scoped dimensions in " + loop)
         if scope.get("claim") == "whole_deliverable" and isinstance(dims, list):
-            if not {x["id"] for x in spec.get(loop, []) if x["required"]}.issubset(dims):
+            if not {x["id"] for x in spec.get(loop, []) if is_required(x, scope)}.issubset(dims):
                 errors.append("Whole-deliverable scope omitted required dimensions in " + loop)
     plan, revisions = table("review_plan"), table("revisions")
     subjects = scope.get("subjects", []) if isinstance(scope.get("subjects"), list) else []

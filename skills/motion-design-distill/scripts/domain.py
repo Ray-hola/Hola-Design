@@ -1,9 +1,12 @@
 """Motion sequence identity, temporal provenance and bounded track/cue times."""
 import math
+import re
 
 SCENE = "motion"
 USE_CASE = "interactive animation and linear visual sequences"
 DESIGN_RECORDS = ("visual_rules", "motion_rules", "sequences", "tracks", "cues")
+RULE_TEXT_FIELDS = {"motion_rules": ("value",)}
+RULE_TIME_FIELDS = ("duration_ms", "delay_ms", "stagger_ms")
 TEMPORAL_METHODS = {"recording", "frame-sequence", "trace", "interaction", "animation-inspection"}
 
 
@@ -50,6 +53,16 @@ def validate(profile, review, evidence):
             review.error("motion-time", at, "Time must be a nonnegative finite number or null")
         elif number(value) and number(limit) and value > limit:
             review.error("sequence-bounds", at, "Time exceeds its declared sequence duration")
+
+    for i, rule in enumerate(collection("motion_rules")):
+        at = "motion_rules[%d]" % i
+        fields = [field for field in RULE_TIME_FIELDS if field in rule]
+        for field in fields:
+            time(rule[field], at + "." + field)
+        if fields:
+            temporal(rule, at)
+        elif isinstance(rule.get("value"), str) and re.search(r"\d+(?:\.\d+)?\s*ms\b", rule["value"], re.I):
+            review.warn("unstructured-timing", at, "Move measurable timing into duration_ms/delay_ms/stagger_ms; prose is not a measured trajectory")
 
     for i, sequence in enumerate(sequences):
         at = "sequences[%d]" % i

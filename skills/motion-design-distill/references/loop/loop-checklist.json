@@ -56,11 +56,13 @@
     {
       "id": "interaction",
       "required": false,
+      "required_when": ["interactive"],
       "intent": "For interactive scope test triggers, interruption, recovery, focus and reduced motion."
     },
     {
       "id": "audiovisual",
       "required": false,
+      "required_when": ["audiovisual"],
       "intent": "For sound/caption scope inspect actual synchronization and delivery."
     }
   ],

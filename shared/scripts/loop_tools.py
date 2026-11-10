@@ -299,6 +299,7 @@ def checklist():
 
 def initial(profile, spec):
     return {"version": 2, "scene": spec["scene"], "profile_sha256": fingerprint(profile),
+            "checklist_sha256": fingerprint(spec),
             "budget": {"mode": "adaptive", "max_total_repairs": None, "max_repairs_per_loop": None},
             "review_scope": None, "review_plan": [], "revisions": [], "delivery_revision": None,
             "benchmarks": [{"id": loop + "." + item["id"], "loop": loop,
@@ -331,8 +332,12 @@ def validate(journal, spec, profile=None, artifact_root=None):
 
     if not isinstance(journal, dict):
         return {"valid": False, "errors": ["Journal must be an object"]}
+    scope = journal.get("review_scope") if isinstance(journal.get("review_scope"), dict) else {}
     require(journal.get("version") in {1, 2}, "Unsupported journal version")
     require(journal.get("scene") == spec["scene"], "Journal scene mismatch")
+    for loop in LOOPS:
+        for check in spec[loop]:
+            coverage_tools.is_required(check, scope)
     require(text(journal.get("profile_sha256")) and len(journal.get("profile_sha256", "")) == 64, "Missing profile fingerprint")
     if profile is not None:
         require(journal.get("profile_sha256") == fingerprint(profile), "Profile fingerprint mismatch; review this profile revision")
@@ -418,7 +423,7 @@ def validate(journal, spec, profile=None, artifact_root=None):
             require(status in {"passed", "failed", "skipped", "not_applicable"}, "Unknown check status")
             require(text(c.get("notes")), "Check needs explanatory notes")
             if status == "not_applicable":
-                require(not dimensions[dim]["required"], "Required check cannot be not_applicable: " + dim)
+                require(not coverage_tools.is_required(dimensions[dim], scope), "Required check cannot be not_applicable: " + dim)
             if status in {"passed", "failed"}:
                 evidence_refs(c, "Check " + dim)
             pair = (loop, dim)
@@ -470,7 +475,9 @@ def validate(journal, spec, profile=None, artifact_root=None):
     pending_experiments = any(x.get("decision") in {"revise", "unresolved"} for x in experiments)
     coverage = coverage_tools.audit(journal, spec, artifact_root)
     errors.extend(coverage["errors"])
-    accepted = not errors and not pending_experiments and all(x == "accepted" for x in states.values()) and coverage["complete"] and coverage.get("claim") == "whole_deliverable"
+    scoped_loops = scope.get("dimensions", {})
+    knowledge_scoped = isinstance(scoped_loops, dict) and set(LOOPS).issubset(scoped_loops)
+    accepted = not errors and not pending_experiments and all(x == "accepted" for x in states.values()) and knowledge_scoped and coverage["complete"] and coverage.get("claim") == "whole_deliverable"
     stop = "accepted_for_recorded_scope" if accepted else "evidence_or_work_remaining"
     if not accepted and ((total_cap is not None and total >= total_cap) or (loop_cap is not None and any(counts[l] >= loop_cap and states[l] == "needs_repair" for l in LOOPS))):
         stop = "budget_exhausted"
@@ -483,7 +490,13 @@ def validate(journal, spec, profile=None, artifact_root=None):
             "evaluator": journal.get("transfer_task", {}).get("evaluator") if isinstance(journal.get("transfer_task"), dict) else None,
             "meaning": "Checks journal claims and coverage, not evidence truth, aesthetics, causal attribution or evaluator independence."}
     result["loop_exit"] = exit_gate(journal, result, profile_verified=profile is not None, artifact_root=artifact_root)
-    if result["loop_exit"]["state"] != "PASS":
+    result["status_objects"] = {"loop_exit": "current_task_review_for_declared_scope",
+                                "stop": "current_task_review_for_declared_scope",
+                                "release_state": "three_loop_knowledge_acceptance_for_recorded_scope"}
+    result["loop_exit"]["task_kind"] = scope.get("task_kind")
+    if result["loop_exit"]["state"] == "PASS":
+        result["stop"] = "accepted_for_recorded_scope"
+    else:
         result["release_state"] = "draft"
         if result["stop"] == "accepted_for_recorded_scope":result["stop"] = "exit_assessment_remaining"
     return result

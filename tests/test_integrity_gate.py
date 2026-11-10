@@ -46,7 +46,8 @@ def build(tools, root):
     journal = tools.initial(profile, spec)
     revision = tools.coverage_tools.snapshot(root, ["out.jpg", "src.html"])
     journal["revisions"], journal["delivery_revision"] = [revision], revision["id"]
-    journal["review_scope"] = {"claim": "local", "summary": "Fixture cover", "subjects": ["field", "title"],
+    journal["review_scope"] = {"claim": "local", "task_kind": "original", "capabilities": [],
+                               "summary": "Fixture cover", "subjects": ["field", "title"],
                                "contexts": list(CONTEXTS), "dimensions": {"design": ["integrity"]}}
     rendered = {f["path"]: f["sha256"] for f in revision["files"]}
     journal["review_plan"], journal["evidence"] = [], []
