@@ -22,6 +22,15 @@ and criterion. Cover whole focus/path, critical details and relationships in eac
 declared context and selected dimension. A general glance cannot replace inspecting
 subjects. Group meaningful objects; do not enumerate pixels.
 
+Separate independently executable branches such as blank-input rejection,
+empty-state recovery and unsaved-note choices into distinct plan items, or record
+each branch's action, expected result and actual result under the existing item's
+observations. Checking one branch cannot close the combined criterion. State any
+context-specific exception before execution; discovering a missing probe is a
+reason to keep it open, not to reinterpret the criterion. A single probe can still
+support several relationships actually inspected together, such as owner, title
+and count agreement.
+
 Include expression direction and content necessity. Explain how retained microcopy,
 labels and numbers support information, tone or an actual formal relationship.
 "Looks designed" and "fills space" are insufficient. Formal text may be valid;
@@ -45,6 +54,12 @@ Add the snapshot to `revisions` and set `delivery_revision` to its id. Include l
 inputs and outputs that affect the result, relative to artifact-root. The tool
 verifies listed files, not unlisted dependencies, runtime data or remote resources.
 
+For a served interface, on-disk or server hashes do not establish which scripts
+the browser actually executed; cached assets can survive a reload. Verify the
+loaded entry and asset revision, using a versioned local entry or content-hashed
+asset URL when needed. Keep captures with uncertain runtime identity unverified;
+do not diagnose a new candidate from a browser still running its predecessor.
+
 Capture with the bundled helper when Chrome or Chromium is available:
 
 ```bash
@@ -57,6 +72,21 @@ edges, and prints `sha256` and `rendered_from` for the evidence record. Pass an 
 as input to view it at a display size. Exit 2 means inspect the band, or pass
 `--allow-band` when the composition intends it. It renders HTML and images only: a
 native PPTX still needs its own export. It proves the capture is usable, not good.
+
+Freeze inputs before rendering. The helper refuses changed input revisions and
+layout width/device-scale mismatches; an image's pixel size alone does not prove
+the CSS viewport. Some Chrome builds clamp narrow command-line windows. If refused,
+use a browser with an explicit viewport override and verify its actual dimensions;
+do not crop a wider layout and label it mobile. `pre_capture_viewport` records the
+DOM probe stage, whose height can differ from Chrome's later screenshot stage.
+Verify the actual rendering viewport when a height-dependent layout is under review.
+
+For external browser captures, inspect the encoded image dimensions as well as
+the DOM viewport and device scale before accepting the image. An unexpectedly
+cropped or scaled capture cannot establish full-viewport coverage merely because
+both DOM read-backs agree. Preserve the mismatch and recapture with a verified
+viewport or explicit region. An intentionally cropped detail remains usable only
+for its stated region; a full-page export does not prove viewport focus visibility.
 
 Evidence retains id/locator/observed/notes and adds:
 
@@ -86,6 +116,23 @@ Include affected details, relations and whole rechecks; coverage must close on t
 current revision with actual observations. New breakpoints/states/neighbors/content
 pressures extend the plan. Retained experiments reference final `candidate_revision`.
 Fixing one issue does not erase other failures.
+
+Before releasing a test browser, resetting its state or handing back a temporary
+viewport, reconcile the declared questions with actual current-version probes in
+each context. Identify the precise missing actions or views while the runtime is
+still available, then execute the remaining in-scope matrix together. A coverage
+count or a test at another width/version does not establish an unperformed probe.
+Choose meaningful contexts when planning; do not inflate the matrix with arbitrary
+widths, and do not delete a declared requirement after discovering it was missed.
+
+Reconcile repaired findings as well as plan items. For each original failure,
+match its actual action sequence, affected context and expected result to a
+current-revision executed trace before listing it in `repair.addresses`. A broad
+"states passed" observation does not establish every failure routed to that plan
+item. Keep unexecuted failure regressions unresolved, even if aggregate coverage
+is complete; report the missing probes together before releasing the runtime.
+Retain the earlier claims and correction history rather than rewriting them as
+if the omitted test had already happened.
 
 ## Finish before claiming completion
 

@@ -1,6 +1,6 @@
 # Incremental analysis fields
 
-These fields enrich each scene's existing profile. PPT/UI/web domain records
+These fields enrich each scene's existing profile. PPT/UI/web/motion domain records
 remain distinct. Existing profiles may omit them; omission is a coverage warning,
 not permission to invent facts. Read [distill-method.md](../method/distill-method.md) first.
 

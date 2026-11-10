@@ -243,6 +243,19 @@ def integrity_audit(journal, coverage, artifact_root=None):
                 gaps.append("Final file changed after review; recheck it: " + str(path))
         except (OSError, ValueError, TypeError):gaps.append("Final file unavailable: " + str(path))
 
+    # Index actual file identities once, rather than stat every evidence pair for
+    # each gate reference. Device/inode equality is the same test as samefile().
+    capture_identity, capture_records = {}, {}
+    if root is not None:
+        for eid, item in evidence.items():
+            try:
+                info = confined(root, item["file"]).stat()
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            identity = (info.st_dev, info.st_ino)
+            capture_identity[eid] = identity
+            capture_records.setdefault(identity, []).append(item)
+
     def evidence_problem(eid):
         """Name why evidence cannot show the delivered bytes; None when it can."""
         e = evidence.get(eid)
@@ -255,10 +268,11 @@ def integrity_audit(journal, coverage, artifact_root=None):
         try:
             if hashlib.sha256(confined(root, e["file"]).read_bytes()).hexdigest() != e["sha256"]:return "evidence file changed: " + eid
         except (OSError, ValueError, KeyError, TypeError):return "evidence file unavailable: " + eid
-        # The same capture bytes recorded for other inputs are an old screenshot, whatever its label says.
-        for other in evidence.values():
-            if other is not e and other.get("sha256") == e.get("sha256") and other.get("rendered_from") != sources:
-                return "capture bytes were recorded for other inputs (old screenshot): " + eid
+        # Rebinding the same capture file is stale evidence. Distinct fresh captures
+        # may have identical pixels when an edit affects another state or viewport.
+        for other in capture_records.get(capture_identity.get(eid), []):
+            if other is e or other.get("rendered_from") == sources:continue
+            return "capture file was recorded for other inputs (old screenshot): " + eid
         return None
 
     def bound(record, label, context=None, aspect=None):

@@ -2,6 +2,7 @@
   "scene": "ui",
   "profile_collections": [
     "visual_rules",
+    "interaction_rules",
     "screens",
     "components",
     "states",

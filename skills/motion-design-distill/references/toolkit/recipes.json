@@ -1,0 +1,78 @@
+{
+  "scene": "motion",
+  "profile_collections": [
+    "visual_rules",
+    "motion_rules",
+    "sequences",
+    "tracks",
+    "cues",
+    "typefaces",
+    "design_cases"
+  ],
+  "meaning": "Original proposed approaches; learned records retain their own evidence status",
+  "cards": [
+    {
+      "id": "state-continuity",
+      "title": "Connect authoritative states",
+      "keywords": "interactive interruption reversal identity focus",
+      "status": "proposed",
+      "when": "A state change needs a spatial/temporal explanation.",
+      "avoid_when": "The motion hides feedback or creates a second source of state.",
+      "inputs": [
+        "Actual brief/content",
+        "Target delivery context"
+      ],
+      "steps": [
+        "Name subject IDs and domain results.",
+        "Choose anchors, moving channels and interrupt policy.",
+        "Test actual input, cancel and reduced motion."
+      ],
+      "checks": [
+        "State outcome independent of decoration",
+        "Focus and next action retained"
+      ]
+    },
+    {
+      "id": "linear-reveal",
+      "title": "Sequence a message",
+      "keywords": "linear film camera cut rhythm typography",
+      "status": "proposed",
+      "when": "A linear sequence introduces information to an audience.",
+      "avoid_when": "Every element moves without a reading or attention purpose.",
+      "inputs": [
+        "Actual brief/content",
+        "Target delivery context"
+      ],
+      "steps": [
+        "Order shots and actual messages.",
+        "Set reading holds and visual/camera relationships.",
+        "Play the complete target export with applicable cues."
+      ],
+      "checks": [
+        "Real text remains readable",
+        "Cuts and optional audio/captions align"
+      ]
+    },
+    {
+      "id": "temporal-reference",
+      "title": "Reconstruct a bounded reference",
+      "keywords": "sampling frame easing trajectory compare",
+      "status": "proposed",
+      "when": "Replication or distillation needs temporal evidence.",
+      "avoid_when": "Original creation has no reference requirement.",
+      "inputs": [
+        "Actual brief/content",
+        "Target delivery context"
+      ],
+      "steps": [
+        "Inspect actual sequence and annotations.",
+        "Write per-subject property tracks and sample unknown phases.",
+        "Compare matched time/coordinate bases."
+      ],
+      "checks": [
+        "No endpoints-only trajectory claim",
+        "Residuals and source/adapter differences retained"
+      ]
+    }
+  ]
+}

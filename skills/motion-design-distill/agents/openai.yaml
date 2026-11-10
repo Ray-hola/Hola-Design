@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion Design Distill"
+  short_description: "Design, reproduce and distill interactive or linear motion"
+  default_prompt: "Use $motion-design-distill for this motion brief or reference."

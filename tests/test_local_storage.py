@@ -81,6 +81,27 @@ class LocalStorage(unittest.TestCase):
         (self.root / 'temp').symlink_to(self.root / 'private')
         with self.assertRaises(ValueError):self.cleanup.clean(self.root, apply=True, now=self.now)
 
+    def test_bilingual_readmes_do_not_exempt_skill_instructions(self):
+        scanner = module('check_repository')
+        scanner.ROOT = self.root
+        subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
+        folder = self.root / 'skills/example/UX REMIX'
+        folder.mkdir(parents=True)
+        (folder / 'README.md').write_text('[中文](README.zh-CN.md)')
+        (folder / 'README.zh-CN.md').write_text('中文说明')
+        (folder / 'SKILL.md').write_text('English instructions')
+        with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(scanner.check(), 0)
+        for name in ('SKILL.md', 'instructions.md', 'README-notes.md'):
+            path = folder / name
+            original = path.read_text() if path.exists() else None
+            path.write_text('中文指令')
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):self.assertEqual(scanner.check(), 1)
+            self.assertTrue(any(str(path.relative_to(self.root)) in e and 'must be English' in e
+                                for e in json.loads(output.getvalue())['errors']))
+            if original is None:path.unlink()
+            else:path.write_text(original)
+
     def test_publication_prunes_private_but_rejects_forced_tracking(self):
         scanner = module('check_repository')
         scanner.ROOT = self.root

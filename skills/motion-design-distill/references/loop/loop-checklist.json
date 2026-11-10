@@ -1,0 +1,89 @@
+{
+  "scene": "motion",
+  "distillation": [
+    {
+      "id": "traceability",
+      "required": true,
+      "intent": "Each source rule traces to a locator and evidence status."
+    },
+    {
+      "id": "fidelity",
+      "required": true,
+      "intent": "Rules match inspected sources; inference is not presented as observation."
+    },
+    {
+      "id": "domain_relations",
+      "required": true,
+      "intent": "Domain structures and relationships have supporting evidence."
+    },
+    {
+      "id": "scope",
+      "required": true,
+      "intent": "State the accepted scope, conditions, exceptions and unverified boundaries."
+    }
+  ],
+  "design": [
+    {
+      "id": "purpose",
+      "required": true,
+      "intent": "Temporal expression serves the actual audience, message and requested outcome."
+    },
+    {
+      "id": "temporal",
+      "required": true,
+      "intent": "Inspect entry, intermediate, settled and exit timing/trajectory relationships."
+    },
+    {
+      "id": "continuity",
+      "required": true,
+      "intent": "Preserve subject identity, content and meaningful neighboring transitions."
+    },
+    {
+      "id": "delivery",
+      "required": true,
+      "intent": "Operate or play the actual interactive/linear output in its target context and format."
+    },
+    {
+      "id": "render",
+      "required": true,
+      "intent": "Inspect actual rendered frames, typography, masks and composition."
+    },
+    {
+      "id": "integrity",
+      "required": true,
+      "intent": "Ground, objects, crossings, content and final export hold throughout declared contexts."
+    },
+    {
+      "id": "interaction",
+      "required": false,
+      "intent": "For interactive scope test triggers, interruption, recovery, focus and reduced motion."
+    },
+    {
+      "id": "audiovisual",
+      "required": false,
+      "intent": "For sound/caption scope inspect actual synchronization and delivery."
+    }
+  ],
+  "feedback": [
+    {
+      "id": "new_task",
+      "required": true,
+      "intent": "Produce an actual new-content/task artifact that can expose transfer gaps."
+    },
+    {
+      "id": "attribution",
+      "required": true,
+      "intent": "Match failure causes to the repair layer, or explain why no failure was found."
+    },
+    {
+      "id": "regression",
+      "required": true,
+      "intent": "Recheck the original failure and previously valid affected behavior after repair."
+    },
+    {
+      "id": "scope",
+      "required": true,
+      "intent": "State the accepted scope, conditions, exceptions and unverified boundaries."
+    }
+  ]
+}

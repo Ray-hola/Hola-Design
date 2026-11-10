@@ -13,6 +13,7 @@ import tempfile
 LOOPS = ("distillation", "design", "feedback")
 GATES = ("intent", "quality", "challenge", "integrity", "convergence")
 TARGETS = {"extraction": "tool", "rule": "product_skill", "execution": "design_output", "coverage": "scope"}
+INTEGRITY_LEVELS = {"content": "detail", "continuity": "relation", "layering": "relation", "whole": "whole"}
 _coverage_spec = importlib.util.spec_from_file_location("_review_coverage", Path(__file__).with_name("review_coverage.py"))
 coverage_tools = importlib.util.module_from_spec(_coverage_spec)
 _coverage_spec.loader.exec_module(coverage_tools)
@@ -27,6 +28,31 @@ def review_fingerprint(journal):
     return fingerprint({k: v for k, v in journal.items() if k != "exit_assessment"})
 
 
+def integrity_plan_ids(journal):
+    """Reuse matching integrity questions; keep unrelated user-chosen IDs intact."""
+    scope = journal.get("review_scope") if isinstance(journal.get("review_scope"), dict) else {}
+    plan = {p["id"]: p for p in journal.get("review_plan", []) if isinstance(p, dict) and isinstance(p.get("id"), str)}
+    result = {}
+    for context in scope.get("contexts", []):
+        for aspect, level in INTEGRITY_LEVELS.items():
+            base = aspect + "@" + context
+            candidate, suffix = base, 0
+            while candidate in plan:
+                item = plan[candidate]
+                if (item.get("loop") == "design" and item.get("dimension") == "integrity"
+                        and item.get("context") == context and item.get("level") == level
+                        and item.get("method") == "visual"):
+                    break
+                suffix += 1
+                candidate = "integrity-" + base + ("-" + str(suffix) if suffix > 1 else "")
+            result[(aspect, context)] = candidate
+            # Reserve new choices so another named context cannot select the
+            # same fallback ID during this planning pass.
+            plan.setdefault(candidate, {"loop": "design", "dimension": "integrity",
+                "context": context, "level": level, "method": "visual"})
+    return result
+
+
 def exit_template(journal):
     result = {"revision_id": journal.get("delivery_revision"),
             "review_sha256": review_fingerprint(journal), "evaluator": "author",
@@ -39,11 +65,12 @@ def exit_template(journal):
     scope = journal.get("review_scope") if isinstance(journal.get("review_scope"), dict) else {}
     contexts = scope.get("contexts") if isinstance(scope.get("contexts"), list) else []
     plan = {p.get("id") for p in journal.get("review_plan", []) if isinstance(p, dict)}
+    integrity_ids = integrity_plan_ids(journal)
     # Open rows to answer: every result stays unknown until someone has looked.
     result["gates"]["integrity"].update(
         inventory=[{"id": "ground", "role": "ground", "subject": "", "summary": ""}], treatments=[], exports=[],
         checks=[{"id": aspect + "@" + context, "aspect": aspect, "context": context, "item_ids": [],
-                 "plan_ids": [aspect + "@" + context] if aspect + "@" + context in plan else [],
+                 "plan_ids": [integrity_ids[(aspect, context)]] if integrity_ids[(aspect, context)] in plan else [],
                  "evidence_ids": [], "observation": "", "result": "unknown"}
                 for context in contexts for aspect in coverage_tools.INTEGRITY_ASPECTS])
     return result
@@ -59,11 +86,12 @@ def integrity_plan(journal):
     if "integrity" not in dimensions:dimensions.append("integrity")
     plan = result.setdefault("review_plan", [])
     known = {p.get("id") for p in plan if isinstance(p, dict)}
-    levels = {"content": "detail", "continuity": "relation", "layering": "relation", "whole": "whole"}
+    integrity_ids = integrity_plan_ids(result)
     for context in scope["contexts"]:
-        for aspect, level in levels.items():
-            if aspect + "@" + context not in known:
-                plan.append({"id": aspect + "@" + context, "loop": "design", "dimension": "integrity",
+        for aspect, level in INTEGRITY_LEVELS.items():
+            pid = integrity_ids[(aspect, context)]
+            if pid not in known:
+                plan.append({"id": pid, "loop": "design", "dimension": "integrity",
                              "subjects": list(scope["subjects"]), "parts": [], "context": context,
                              "method": "visual", "level": level, "criterion": ""})
     return result
@@ -84,7 +112,9 @@ def reopen(journal, spec, loop, dimension, plan_ids, reason, source="reviewer", 
     result.setdefault("evidence", []).append({"id":eid,"locator":source + ":" + rid,"observed":True,
         "notes":"Received objection, not proof that its aesthetic/content allegation is true: " + reason})
     latest = next((r for r in reversed(result.get("rounds", [])) if r.get("loop") == loop), {})
-    checks = copy.deepcopy(latest.get("checks", []))
+    # Failed findings already live in their original round. Copying them creates
+    # duplicate IDs, not new observations; unresolved findings remain cumulative.
+    checks = copy.deepcopy([c for c in latest.get("checks", []) if c.get("status") != "failed"])
     check = next((c for c in checks if c.get("dimension") == dimension), None)
     if check is None:
         check = {"dimension":dimension};checks.append(check)
@@ -424,7 +454,8 @@ def validate(journal, spec, profile=None, artifact_root=None):
         checks = latest.get(loop)
         if checks is None:
             states[loop] = "not_run"
-        elif any(c.get("status") == "failed" for c in checks.values()):
+        elif (any(c.get("status") == "failed" for c in checks.values()) or
+              any(finding["_pair"][0] == loop and fid not in addressed for fid, finding in findings.items())):
             states[loop] = "needs_repair"
         elif any(d["id"] not in checks or checks[d["id"]].get("status") not in {"passed", "not_applicable"} for d in spec[loop]):
             states[loop] = "incomplete"

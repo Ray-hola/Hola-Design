@@ -1,0 +1,14 @@
+Original material: Copyright 2026 Ray-hola. Licensed under the Apache License,
+Version 2.0; see LICENSE-APACHE. This branch authors motion delivery, profile
+validation and interactive/linear workflows using the project's shared review
+contract. It does not include private study media or recreate their acceptance.
+
+Reanimate scripts and references, Copyright (c) 2026 Niaz Morshed, MIT License.
+Pinned, unmodified source is bundled in vendor/reanimate/ with its original
+LICENSE and UPSTREAM.json. The repository's shared/ source is synchronized into
+this scene for standalone installation. Dependencies, binaries, source footage,
+fonts and captured sites are not licensed by this software license or bundled.
+
+references/method/principles.json contains original project review questions,
+not quotations or validated rules. Supporting methods, tools and starter sheets
+are shared project material. No UI/web catalog is bundled with this branch.

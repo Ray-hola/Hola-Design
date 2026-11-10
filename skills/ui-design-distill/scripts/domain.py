@@ -1,10 +1,12 @@
 """UI tasks, states and transitions are distinct from component appearance."""
 SCENE = "ui"
 USE_CASE = "product interfaces, task flows and component states"
-DESIGN_RECORDS = ("visual_rules", "screens", "components", "states", "transitions", "tasks")
+DESIGN_RECORDS = ("visual_rules", "interaction_rules", "screens", "components", "states", "transitions", "tasks")
 
 
 def consumer_scope(profile):
+    if profile.get("interaction_rules") and not (profile.get("tasks") and profile.get("transitions")):
+        return "interface visual and interaction guidance; observed task paths remain unverified"
     return USE_CASE if profile.get("tasks") and profile.get("transitions") else "component appearance and local interface structure; task flows are unverified"
 
 

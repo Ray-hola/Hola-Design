@@ -1,0 +1,10 @@
+{
+  "status": "proposed-test-inputs",
+  "cases": [
+    "Shortest/longest actual text and language",
+    "Changed subject count or aspect",
+    "Interactive interruption/reduced motion when applicable",
+    "Linear short cut/long reading hold and optional silent variant"
+  ],
+  "note": "Select only cases that can change the chosen mechanism; no observed-source claim."
+}

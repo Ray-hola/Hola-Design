@@ -19,6 +19,20 @@ Colors can be measured with available image tools, but exact font identity and
 hidden state remain unknown. A picture of a mobile screen supports that screen's
 appearance, not the breakpoint behavior of its desktop counterpart.
 
+Recordings: distinguish presentation camera/page movement from changes inside a
+section or illustration. Inspect neighbouring phases of prominent labels, diagrams,
+counts and material responses as well as the page's section stops. Matching one
+static pose does not establish an animated component's trajectory or timing.
+Record the actual depicted changes; original input triggers, easing and backend
+effects remain unknown unless independently observed in the live page. The
+shared evidence contract covers media readiness and conflicting boundary frames.
+When reconstructing a recorded UX sequence, retain a private source keyframe set
+and map meaningful entry/change/settled/exit phases to the authored DOM states.
+Bind actual times, display context, overlays, uncertainty and saved bytes. Code
+anchors and a stable cover do not prove the transition. Make replay/seeking and
+key-state navigation discoverable in the delivered study, with exploration kept
+distinct from recording playback and a clean comparison view when appropriate.
+
 Existing extraction bundle: keep it as engineering evidence. To produce the
 purpose-aware consumer, author the domain profile, list relevant snippets or images as
 artifacts inside its folder, and use profile_tools.py. A bundle does not by itself

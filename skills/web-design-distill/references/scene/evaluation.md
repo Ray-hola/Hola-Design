@@ -10,6 +10,29 @@ behavior and transfer as separate axes. Check actual font loading, overflow,
 control focus and content visibility at relevant sizes. A linter or palette score
 cannot establish that the visitor understands the page or that conversion improves.
 
+For keyboard section navigation, inspect the destination and the following Tab
+and Shift+Tab, not only the scroll animation. Keep the next action coherent with
+the arrived-at section; lost focus must not silently return the reader to an
+earlier section. Test visible focus and actual scrolling together, including
+clipped presentation frames when the artifact offers them. The implementation
+may use appropriate native navigation or deliberate focus management; no single
+focus target is prescribed for every page.
+
+When a page includes a task such as an inquiry form, change the layout while a
+field and a task action are each keyboard-focused. Retained values do not prove
+that the person can still see and continue the current step. Inspect the focused
+control, its complete indicator, adjacent text and the next keyboard action after
+reflow. Include the result's return/recovery controls when present. If restoring
+visibility is needed, test deliberate scrolling and oversized or partly visible
+controls as counterexamples; do not pull the visitor back to a task they chose
+to scroll away from.
+
+Where a wider layout splits the page into columns, inspect the text width left
+for values after labels and gaps. Test typical and long names, identifiers and
+notes at that constrained width; judge wrapping, label placement and reading
+order together. The smallest viewport can give these values more room than an
+intermediate split layout.
+
 Inspect rendered screenshots, including lower sections. Fix the most consequential
 problems together, then re-render affected layouts; when repeated attempts do not improve it,
 try a different hypothesis and keep unresolved limitations explicit. If browser tools are unavailable, keep the output

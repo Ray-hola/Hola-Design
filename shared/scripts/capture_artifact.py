@@ -20,7 +20,7 @@ CHROME_PATHS = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                 "/Applications/Chromium.app/Contents/MacOS/Chromium",
                 "C:/Program Files/Google/Chrome/Application/chrome.exe")
 CHROME_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome")
-PROBE = """<script>addEventListener('load',()=>document.fonts.ready.then(()=>{const root=document.documentElement.dataset;root.captureFonts=JSON.stringify([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/["']/g,'')));root.captureBroken=JSON.stringify([...document.images].filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src')))}));</script>"""
+PROBE = """<script>addEventListener('load',()=>document.fonts.ready.then(()=>{const root=document.documentElement.dataset;root.captureViewport=JSON.stringify({width:innerWidth,height:innerHeight,scale:devicePixelRatio});root.captureFonts=JSON.stringify([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/["']/g,'')));root.captureBroken=JSON.stringify([...document.images].filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src')))}));</script>"""
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 
 
@@ -102,25 +102,34 @@ def capture(source, out, width, height, scale=1.0, require_fonts=(), chrome=None
     source, out = Path(source).resolve(), Path(out).resolve()
     if not source.is_file():
         raise ValueError("Missing input: " + str(source))
+    if source == out:
+        raise ValueError("Capture output must differ from its input")
+    source_bytes = source.read_bytes()
+    source_hash = hashlib.sha256(source_bytes).hexdigest()
     browser = find_chrome(chrome)
     out.unlink(missing_ok=True)
     # The probe page sits beside the source so relative assets resolve; the source itself is untouched.
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".html", prefix=".capture-", dir=source.parent, delete=False) as file:
-        page = Path(file.name)
-        if source.suffix.lower() in IMAGE_SUFFIXES:
-            file.write(f'<!doctype html><body style="margin:0"><img src="{source.name}" style="display:block;width:100%;height:auto">{PROBE}')
-        else:
-            file.write(source.read_text(encoding="utf-8") + PROBE)
+    image_copy, page = None, None
     try:
+        if source.suffix.lower() in IMAGE_SUFFIXES:
+            with tempfile.NamedTemporaryFile("wb", suffix=source.suffix, prefix=".capture-asset-", dir=source.parent, delete=False) as asset:
+                image_copy = Path(asset.name)
+                asset.write(source_bytes)
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".html", prefix=".capture-", dir=source.parent, delete=False) as file:
+            page = Path(file.name)
+            if image_copy:
+                file.write(f'<!doctype html><body style="margin:0"><img src="{image_copy.name}" style="display:block;width:100%;height:auto">{PROBE}')
+            else:
+                file.write(source_bytes.decode("utf-8") + PROBE)
         flags = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--allow-file-access-from-files",
                  f"--window-size={width},{height}", f"--force-device-scale-factor={scale}", f"--virtual-time-budget={wait_ms}"]
         if proxy:
             flags.append("--proxy-server=" + proxy)
         url = page.as_uri()
-        dom = subprocess.run(flags + ["--dump-dom", url], capture_output=True, text=True, timeout=120).stdout
+        dom = subprocess.run(flags + ["--dump-dom", url], capture_output=True, text=True, timeout=120, check=True).stdout
         attribute = lambda name: re.search(r'data-capture-%s="([^"]*)"' % name, dom)
-        found, broken = attribute("fonts"), attribute("broken")
-        if not found or not broken:
+        found, broken, viewport = attribute("fonts"), attribute("broken"), attribute("viewport")
+        if not found or not broken or not viewport:
             raise ValueError("Refused capture: the page did not finish loading")
         fonts = json.loads(found.group(1).replace("&quot;", '"'))
         broken = json.loads(broken.group(1).replace("&quot;", '"'))
@@ -129,14 +138,30 @@ def capture(source, out, width, height, scale=1.0, require_fonts=(), chrome=None
         missing = [family for family in require_fonts if family not in fonts]
         if missing:
             raise ValueError("Refused capture: fonts did not load, the render would use fallbacks: " + ", ".join(missing))
+        viewport = json.loads(viewport.group(1).replace("&quot;", '"'))
+        if viewport.get("width") != width or viewport.get("scale") != scale:
+            raise ValueError("Refused capture: requested CSS width/scale %s/%s but Chrome laid out %s/%s; use a browser with an explicit viewport override" %
+                             (width, scale, viewport.get("width"), viewport.get("scale")))
         out.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(flags + ["--screenshot=" + str(out), url], capture_output=True, timeout=120)
+        subprocess.run(flags + ["--screenshot=" + str(out), url], capture_output=True, timeout=120, check=True)
+        if not out.is_file():
+            raise ValueError("Chrome produced no capture")
+        if sha256(source) != source_hash:
+            raise ValueError("Refused capture: the input changed during rendering; freeze the revision and capture again")
+        bands = edge_bands(out)
+        if (bands["width"], bands["height"]) != (round(width * scale), round(height * scale)):
+            raise ValueError("Refused capture: output pixel dimensions differ from the requested capture")
+        return {"file": str(out), "sha256": sha256(out), "rendered_from": {source.name: source_hash},
+                "css_width": viewport["width"], "css_height": height, "scale": scale,
+                "pre_capture_viewport": viewport, "loaded_fonts": fonts, **bands}
+    except Exception:
+        out.unlink(missing_ok=True)
+        raise
     finally:
-        page.unlink(missing_ok=True)
-    if not out.is_file():
-        raise ValueError("Chrome produced no capture")
-    return {"file": str(out), "sha256": sha256(out), "rendered_from": {source.name: sha256(source)},
-            "css_width": width, "css_height": height, "scale": scale, "loaded_fonts": fonts, **edge_bands(out)}
+        if page:
+            page.unlink(missing_ok=True)
+        if image_copy:
+            image_copy.unlink(missing_ok=True)
 
 
 def main():
@@ -164,7 +189,7 @@ def main():
             root = args.artifact_root.resolve()
             result["file"] = str(Path(result["file"]).resolve().relative_to(root))
             if not args.check:
-                result["rendered_from"] = {str(args.input.resolve().relative_to(root)): sha256(args.input)}
+                result["rendered_from"] = {str(args.input.resolve().relative_to(root)): next(iter(result["rendered_from"].values()))}
         result["usable"] = args.allow_band or not result["flat_edge_bands"]
         result["meaning"] = "Checks the capture exists, its size, loaded fonts and flat edge bands. Viewing it remains your job."
         print(json.dumps(result, ensure_ascii=False, indent=2))

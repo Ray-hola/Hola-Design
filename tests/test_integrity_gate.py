@@ -4,6 +4,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -11,10 +12,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from urllib.parse import unquote, urlparse
 import zlib
 
 REPO = Path(__file__).resolve().parents[1]
-SCENES = ("ppt", "ui", "web")
+SCENES = ("ppt", "ui", "web", "motion")
 CONTEXTS = ("wide", "phone")
 ASPECTS = {"content": "detail", "continuity": "relation", "layering": "relation", "whole": "whole"}
 
@@ -191,6 +194,43 @@ class IntegrityGate(unittest.TestCase):
             journal["evidence"].append(older)
         self.assertState(change, "UNVERIFIED", "old screenshot")
 
+    def test_same_capture_file_alias_cannot_be_rebound(self):
+        def change(journal, _):
+            older = copy.deepcopy(journal["evidence"][0])
+            older.update(id="e-older", file="./wide.png", rendered_from={"src.html": "0" * 64},
+                         coverage_ids=[], observations={})
+            journal["evidence"].append(older)
+        self.assertState(change, "UNVERIFIED", "old screenshot")
+
+    def test_fresh_distinct_capture_can_have_unchanged_pixels(self):
+        def change(journal, tools):
+            older = copy.deepcopy(journal["evidence"])
+            (self.root / "src.html").write_text("<svg><!-- unrelated state changed --></svg>")
+            revision = tools.coverage_tools.snapshot(self.root, ["out.jpg", "src.html"])
+            journal["revisions"].append(revision)
+            journal["delivery_revision"] = revision["id"]
+            journal["exit_assessment"]["revision_id"] = revision["id"]
+            for evidence in journal["evidence"]:
+                capture = "fresh-" + evidence["file"]
+                (self.root / capture).write_bytes((self.root / evidence["file"]).read_bytes())
+                evidence.update(file=capture, locator=capture, revision_id=revision["id"],
+                                rendered_from={f["path"]: f["sha256"] for f in revision["files"]})
+            for evidence in older:
+                evidence.update(id="old-" + evidence["id"], coverage_ids=[], observations={})
+            journal["evidence"].extend(older)
+        self.assertState(change, "PASS")
+
+    def test_same_capture_hardlink_cannot_be_rebound(self):
+        def change(journal, _):
+            alias = self.root / "linked-wide.png"
+            alias.unlink(missing_ok=True)
+            os.link(self.root / "wide.png", alias)
+            older = copy.deepcopy(journal["evidence"][0])
+            older.update(id="e-older", file=alias.name, rendered_from={"src.html": "0" * 64},
+                         coverage_ids=[], observations={})
+            journal["evidence"].append(older)
+        self.assertState(change, "UNVERIFIED", "old screenshot")
+
     def test_capture_from_outdated_source_fails(self):
         def change(journal, _):
             journal["evidence"][1]["rendered_from"] = {"src.html": "0" * 64}
@@ -269,6 +309,35 @@ class Friction(unittest.TestCase):
                 reasons = tools.validate(journal, tools.checklist(), profile, self.root)["loop_exit"]["reasons"]
                 self.assertTrue(any("Review requirement incomplete" in r for r in reasons), reasons)
 
+    def test_repeated_reopen_keeps_history_without_duplicate_findings(self):
+        tools = load("ui")
+        journal, profile = build(tools, self.root)
+        spec = tools.checklist()
+        journal["review_scope"]["dimensions"]["design"].append("visual")
+        journal["review_plan"].append({"id": "visual-wide", "loop": "design", "dimension": "visual",
+            "subjects": ["title"], "context": "wide", "method": "visual", "level": "detail",
+            "criterion": "The title matches the inspected reference state"})
+        for benchmark in journal["benchmarks"]:
+            if benchmark["id"] == "design.visual":
+                benchmark.update(criterion="The title matches the reference", references=["brief"])
+        first = tools.reopen(journal, spec, "design", "integrity", ["content-wide"], "The footer overlaps the label")
+        original_round = copy.deepcopy(first["rounds"][-1])
+        second = tools.reopen(first, spec, "design", "visual", ["visual-wide"], "The title is too small")
+        result = tools.validate(second, spec, profile, self.root)
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(second["rounds"][-2], original_round)
+        findings = [c["finding"]["id"] for r in second["rounds"] for c in r["checks"] if c["status"] == "failed"]
+        self.assertEqual(len(findings), len(set(findings)))
+
+        # A partial later round must not make either unresolved objection disappear.
+        second["rounds"].append({"id": "partial-review", "loop": "design", "checks": [
+            {"dimension": "visual", "status": "skipped", "notes": "Still awaiting the new render"}]})
+        self.assertEqual(tools.validate(second, spec, profile, self.root)["loops"]["design"], "needs_repair")
+        second["rounds"].append({"id": "unattributed-clear", "loop": "design", "checks": [
+            {"dimension": "integrity", "status": "passed", "notes": "Looks clear", "evidence_ids": ["e-wide"]}]})
+        errors = tools.validate(second, spec, profile, self.root)["errors"]
+        self.assertTrue(any("Failed check cannot be cleared without an attributed repair: integrity" in e for e in errors), errors)
+
     def test_integrity_plan_leaves_answers_open(self):
         for scene in SCENES:
             with self.subTest(scene=scene):
@@ -283,6 +352,54 @@ class Friction(unittest.TestCase):
                 checks = tools.exit_template(planned)["gates"]["integrity"]["checks"]
                 self.assertEqual(len(checks), 8)
                 self.assertTrue(all(c["result"] == "unknown" for c in checks))
+
+    def test_integrity_plan_keeps_unrelated_whole_id_and_adds_missing_check(self):
+        for scene in SCENES:
+            with self.subTest(scene=scene):
+                tools = load(scene)
+                spec = tools.checklist()
+                dimension = next(d["id"] for d in spec["design"] if d["id"] != "integrity")
+                journal = tools.initial({"scene": scene}, spec)
+                journal["review_scope"] = {"claim": "local", "summary": "s", "subjects": ["a"],
+                    "contexts": ["wide"], "dimensions": {"design": [dimension]}}
+                existing = {"id": "whole@wide", "loop": "design", "dimension": dimension,
+                    "subjects": ["a"], "context": "wide", "method": "visual", "level": "whole",
+                    "criterion": "An existing visual judgment, not the integrity check"}
+                journal["review_plan"] = [copy.deepcopy(existing)]
+                planned = tools.integrity_plan(journal)
+                self.assertEqual(planned["review_plan"][0], existing)
+                self.assertEqual(len(planned["review_plan"]), 5)
+                whole = next(c for c in tools.exit_template(planned)["gates"]["integrity"]["checks"]
+                             if c["aspect"] == "whole")
+                self.assertEqual(len(whole["plan_ids"]), 1)
+                selected = next(p for p in planned["review_plan"] if p["id"] == whole["plan_ids"][0])
+                self.assertEqual(selected["dimension"], "integrity")
+                self.assertEqual(selected["context"], "wide")
+                self.assertEqual(selected["level"], "whole")
+                self.assertEqual(selected["criterion"], "")
+                self.assertEqual(tools.integrity_plan(planned), planned)
+
+    def test_integrity_plan_ids_remain_unique_across_named_contexts(self):
+        for scene in SCENES:
+            with self.subTest(scene=scene):
+                tools = load(scene)
+                spec = tools.checklist()
+                dimension = next(d["id"] for d in spec["design"] if d["id"] != "integrity")
+                journal = tools.initial({"scene": scene}, spec)
+                journal["review_scope"] = {"claim": "local", "summary": "s", "subjects": ["a"],
+                    "contexts": ["wide", "wide-2"], "dimensions": {"design": [dimension]}}
+                journal["review_plan"] = [{"id": pid, "loop": "design", "dimension": dimension,
+                    "subjects": ["a"], "context": context, "method": "visual", "level": "whole",
+                    "criterion": "Existing visual question"} for pid, context in
+                    [("whole@wide", "wide"), ("integrity-whole@wide", "wide"), ("whole@wide-2", "wide-2")]]
+                planned = tools.integrity_plan(journal)
+                ids = [p["id"] for p in planned["review_plan"]]
+                self.assertEqual(len(ids), len(set(ids)))
+                for check in tools.exit_template(planned)["gates"]["integrity"]["checks"]:
+                    selected = next(p for p in planned["review_plan"] if p["id"] == check["plan_ids"][0])
+                    self.assertEqual(selected["context"], check["context"])
+                    self.assertEqual(selected["dimension"], "integrity")
+                self.assertEqual(tools.integrity_plan(planned), planned)
 
     @staticmethod
     def png(path, rows):
@@ -317,6 +434,91 @@ class Friction(unittest.TestCase):
             module.capture(page, self.root / "shot.png", 300, 200, require_fonts=["Not A Real Family"])
         self.assertFalse((self.root / "shot.png").exists())
 
+    def test_actual_layout_width_mismatch_refuses_before_screenshot(self):
+        page = self.root / "narrow.html"
+        page.write_text("<!doctype html><p>narrow</p>")
+        dom = '<html data-capture-fonts="[]" data-capture-broken="[]" data-capture-viewport="{&quot;width&quot;:500,&quot;height&quot;:757,&quot;scale&quot;:1}"></html>'
+        for scene in SCENES:
+            module = self.capture_module(scene)
+            output = self.root / (scene + ".png")
+            with patch.object(module, "find_chrome", return_value="fixture-chrome"), patch.object(module.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=dom)) as run:
+                with self.assertRaisesRegex(ValueError, "requested CSS width/scale 390/1.0 but Chrome laid out 500/1"):
+                    module.capture(page, output, 390, 844)
+                self.assertEqual(run.call_count, 1)
+            self.assertFalse(output.exists())
+        self.assertFalse(list(self.root.glob(".capture-*")))
+
+    def test_changed_input_cannot_receive_a_fresh_capture_binding(self):
+        module = self.capture_module("ui")
+        page, output = self.root / "changing.html", self.root / "changing.png"
+        page.write_text("<!doctype html><p>original revision</p>")
+        dom = '<html data-capture-fonts="[]" data-capture-broken="[]" data-capture-viewport="{&quot;width&quot;:500,&quot;height&quot;:200,&quot;scale&quot;:1}"></html>'
+
+        def run(args, **kwargs):
+            if "--dump-dom" in args:
+                return subprocess.CompletedProcess(args, 0, stdout=dom)
+            self.png(output, [[(2, 3, 4)] * 500] * 200)
+            page.write_text("<!doctype html><p>later revision</p>")
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch.object(module, "find_chrome", return_value="fixture-chrome"), patch.object(module.subprocess, "run", side_effect=run):
+            with self.assertRaisesRegex(ValueError, "input changed during rendering"):
+                module.capture(page, output, 500, 200)
+        self.assertFalse(output.exists())
+
+    def test_failed_browser_runs_leave_no_partial_capture(self):
+        module = self.capture_module("ui")
+        page, output = self.root / "failed.html", self.root / "failed.png"
+        page.write_text("<!doctype html><p>failure fixture</p>")
+        dom = '<html data-capture-fonts="[]" data-capture-broken="[]" data-capture-viewport="{&quot;width&quot;:500,&quot;height&quot;:200,&quot;scale&quot;:1}"></html>'
+        for stage in ("probe", "screenshot"):
+            def run(args, **kwargs):
+                probe = "--dump-dom" in args
+                if (stage == "probe") == probe:
+                    if not probe:
+                        output.write_bytes(b"partial screenshot")
+                    if kwargs.get("check"):
+                        raise subprocess.CalledProcessError(23, args, output=dom)
+                    return subprocess.CompletedProcess(args, 23, stdout=dom)
+                return subprocess.CompletedProcess(args, 0, stdout=dom)
+
+            with self.subTest(stage=stage), patch.object(module, "find_chrome", return_value="fixture-chrome"), patch.object(module.subprocess, "run", side_effect=run):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    module.capture(page, output, 500, 200)
+                self.assertFalse(output.exists())
+                self.assertFalse(list(self.root.glob(".capture-*")))
+
+    def test_probe_uses_the_same_bytes_as_the_input_hash(self):
+        module = self.capture_module("ui")
+        page, output = self.root / "transient.html", self.root / "transient.png"
+        original = b"<!doctype html><p>original revision</p>"
+        page.write_bytes(original)
+        dom = '<html data-capture-fonts="[]" data-capture-broken="[]" data-capture-viewport="{&quot;width&quot;:500,&quot;height&quot;:200,&quot;scale&quot;:1}"></html>'
+        read_bytes, first_read = Path.read_bytes, True
+
+        def read(path):
+            nonlocal first_read
+            data = read_bytes(path)
+            if path == page and first_read:
+                first_read = False
+                page.write_text("<!doctype html><p>transient revision</p>")
+            return data
+
+        def run(args, **kwargs):
+            if "--dump-dom" in args:
+                probe = Path(unquote(urlparse(args[-1]).path)).read_text()
+                self.assertIn("original revision", probe)
+                self.assertNotIn("transient revision", probe)
+                page.write_bytes(original)
+                return subprocess.CompletedProcess(args, 0, stdout=dom)
+            self.png(output, [[(2, 3, 4)] * 500] * 200)
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch.object(module, "find_chrome", return_value="fixture-chrome"), patch.object(Path, "read_bytes", read), patch.object(module.subprocess, "run", side_effect=run):
+            result = module.capture(page, output, 500, 200)
+        self.assertEqual(result["rendered_from"], {page.name: hashlib.sha256(original).hexdigest()})
+        self.assertFalse(list(self.root.glob(".capture-*")))
+
     def test_broken_image_refuses_the_capture_and_good_relative_image_passes(self):
         module = self.capture_module("ui")
         try:
@@ -327,8 +529,8 @@ class Friction(unittest.TestCase):
         (self.root / "bad.html").write_text("<body><img src='nope.png'>")
         with self.assertRaisesRegex(ValueError, "images failed"):
             module.capture(self.root / "bad.html", self.root / "bad.png", 300, 200)
-        (self.root / "good.html").write_text("<body style='margin:0'><img src='real.png' width=300 height=200>")
-        self.assertEqual(module.capture(self.root / "good.html", self.root / "good.png", 300, 200)["flat_edge_bands"], {})
+        (self.root / "good.html").write_text("<body style='margin:0'><img src='real.png' width=500 height=200>")
+        self.assertEqual(module.capture(self.root / "good.html", self.root / "good.png", 500, 200)["flat_edge_bands"], {})
         self.assertEqual([f.name for f in self.root.iterdir() if f.name.startswith(".capture-")], [])
 
 
@@ -360,6 +562,8 @@ class GeneratedSkill(unittest.TestCase):
                     ["kit.py", "init", "--out", str(root / "task")],
                     ["kit.py", "search", "typography"],
                     ["principles.py", "search", "typography", "--scene", scene],
+                    ["record_window.py", "--help"],
+                    ["inspect_recording.py", "--help"],
                 ]:
                     run = subprocess.run([sys.executable, "-B", str(skill / "scripts" / command[0]), *command[1:]],
                                          capture_output=True, text=True)
@@ -368,9 +572,26 @@ class GeneratedSkill(unittest.TestCase):
                 self.assertIn("integrity", (skill / "SKILL.md").read_text())
                 self.assertIn("Integrity gate", (skill / "references/loop/loop-exit.md").read_text())
                 self.assertTrue((skill / "scripts/capture_artifact.py").is_file())
+                self.assertTrue((skill / "scripts/motion_tools.py").is_file())
+                self.assertEqual(sha(skill / "scripts/native_window_recorder.swift"),
+                                 sha(scripts / "native_window_recorder.swift"))
+                # Installed helpers must refuse a build/cache inside their own package.
+                run = subprocess.run([sys.executable, "-B", str(skill / "scripts/record_window.py"),
+                                      "--build-dir", str(skill / "cache"), "build"],
+                                     capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertFalse((skill / "cache").exists())
+                self.assertTrue((skill / "references/toolkit/motion-reconstruction.md").is_file())
+                vendor = skill / "vendor/reanimate"
+                manifest = json.loads((vendor / "UPSTREAM.json").read_text())
+                self.assertEqual(manifest["license"], "MIT")
+                self.assertEqual({str(p.relative_to(vendor)) for p in vendor.rglob("*") if p.is_file()},
+                                 {item["path"] for item in manifest["files"]} | {"UPSTREAM.json"})
+                for item in manifest["files"]:
+                    self.assertEqual(sha(vendor / item["path"]), item["sha256"])
                 self.assertEqual(sha(skill / "LICENSE-APACHE"), sha(REPO / "LICENSE"))
                 self.assertIn("Ray-hola", (skill / "NOTICE").read_text())
-                if scene != "ppt":
+                if scene in {"ui", "web"}:
                     run = subprocess.run([sys.executable, "-B", str(scripts / "profile_tools.py"), "package", str(root / "profile.json"),
                                           "--name", "catalog-" + scene, "--out", str(root / "out"), "--with-catalog"], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -405,7 +626,7 @@ class BranchSync(unittest.TestCase):
     def test_skills_hold_no_book_index_or_packaging_converter(self):
         banned_paths = ["scripts/convert-design-system.mjs"]
         banned_text = ["pdf_pages"]
-        for name in ["design-distill", "ppt-design-distill", "ui-design-distill", "web-design-distill"]:
+        for name in [s + "-design-distill" for s in SCENES] + ["design-distill"]:
             skill = REPO / "skills" / name
             for path in banned_paths:
                 self.assertFalse((skill / path).exists(), name + "/" + path)

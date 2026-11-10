@@ -1,5 +1,10 @@
 # Task and component patterns
 
+Use [interaction responsibility](interaction-design.md) for task/state ownership
+and [visual responsibility](visual-design.md) for expression. Both remain in UI;
+temporal choreography can be composed with the motion skill without moving the
+component or its business state.
+
 Start from objects, actors and jobs: what is managed, which person can act, how
 often, and what success means. Record data magnitude/ranges and the significance
 of zero, missing, loading and error values. Styling cannot repair contradictory data.
@@ -23,3 +28,8 @@ feedback while a rare milestone may support stronger expression; record context.
 Prioritize recorded task needs over introducing a signature motif. Source defects
 or missing recovery states become identified gaps; source fidelity is not a reason
 to reproduce broken behavior. User-requested improvements are explicit extensions.
+
+For a requested sidebar cleanup within the existing product style, use
+[sidebar refinement](sidebar-refinement.md). It preserves content and behavior
+while aligning peer typography, radii, whitespace, row geometry and hit areas;
+it does not prescribe one sidebar style for unrelated products.

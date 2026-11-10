@@ -64,8 +64,8 @@ def starter(destination):
 
 def catalog(query, domain=None, stack=None, recommend=False, limit=3):
     scene = read(ROOT / "references/toolkit/recipes.json")["scene"]
-    if scene == "ppt":
-        raise ValueError("This PPT kit has no UI/web catalog; use its presentation recipes and reference evidence")
+    if scene not in {"ui", "web"}:
+        raise ValueError("This scene has no UI/web catalog; use its scene recipes and reference evidence")
     vendor = ROOT / "vendor/ui-ux-pro-max"
     if not (vendor / "scripts/search.py").is_file():
         raise ValueError("Optional catalog is absent; use local profile/recipes or the distillation tool's catalog")

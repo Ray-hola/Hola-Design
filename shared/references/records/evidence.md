@@ -28,5 +28,18 @@ Every source-derived rule should answer: where did this come from, when does it
 apply, what changes with content, and what is not known? Repeated values create
 candidates; their purpose and scope decide whether they form a reusable pattern.
 
+After seeking a recording, its currentTime may already name the target while the
+new frame is still decoding. Check available media-readiness information and the
+displayed frame before binding a timestamp; a target time alone is insufficient.
+Treat transient/capture mismatches as unresolved until settled neighbouring frames
+support the interpretation. Do not reconstruct a paint or capture artifact as an
+intentional source effect merely because it appeared in one image.
+Readiness flags alone do not certify the displayed frame's identity. When a
+paused boundary conflicts with actual playback, preserve both observations and
+compare neighbouring playback before interpreting the opening or ending. Repeated
+settled visibility changes can support a recorded effect without establishing its
+original implementation or intent; do not dismiss them as capture faults without
+counterevidence.
+
 Do not aggregate unrelated checks into one design score. Report source fidelity,
 content/task suitability, rendering/file correctness and new-task transfer separately.

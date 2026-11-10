@@ -146,9 +146,13 @@ aspect and context. Fill `gates.integrity` with status, reason, evidence_ids and
   When source and delivery are the same file, name it in both fields.
 
 Integrity evidence adds `rendered_from`: path to sha256 for each input of that
-capture. All must match the final revision. The same capture bytes recorded for
-different inputs count as an old screenshot. Editing a file invalidates evidence
-until it is recaptured and the whole is rechecked.
+capture. All must match the final revision. Rebinding the same capture file
+(including file aliases) to different inputs counts as an old screenshot.
+Distinct fresh captures can have identical pixels when an edit affects another
+state or viewport. Equal pixel hashes prove neither staleness nor freshness;
+current input bindings, actual recapture and inspection are still required.
+Identical images also cannot demonstrate a visual difference between alternatives.
+Editing a file invalidates evidence until it is recaptured and the whole is rechecked.
 
 `loop_exit.integrity` reports this gate separately. Earlier assessments have no
 integrity record, so they stay UNVERIFIED and keep their history; earlier journals

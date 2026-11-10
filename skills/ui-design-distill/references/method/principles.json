@@ -30,7 +30,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "function form purpose intent",
    "ask": "What job does this form do for this audience, and would a plainer form do it as well?",
@@ -58,7 +59,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "audience persona user needs",
    "ask": "Who specifically is this for, and what would they do differently from the next audience?",
@@ -85,7 +87,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "hierarchy order importance levels",
    "ask": "Can someone tell what comes first, next and last without reading everything?",
@@ -209,7 +212,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "proximity grouping spacing gestalt",
    "ask": "Does spacing alone show what belongs together?",
@@ -264,7 +268,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "figure ground contrast separation",
    "ask": "Is it clear what is in front and what is behind?",
@@ -278,7 +283,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "color role contrast meaning accessibility",
    "ask": "What does each color signal, and does the signal survive without hue?",
@@ -292,7 +298,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "highlight emphasis accent contrast",
    "ask": "Is only a small share emphasized, so emphasis still works?",
@@ -376,7 +383,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "legibility size contrast typeface",
    "ask": "Can each letter be told apart at the real size, surface and distance?",
@@ -445,7 +453,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "common fate movement group transition",
    "ask": "Does moving together mean belonging together, and can the change be traced?",
@@ -767,7 +776,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "attention blindness review miss",
    "ask": "What could a reviewer overlook because they were looking for something else?",
@@ -879,7 +889,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "emotion warmth nature face character archetype",
    "ask": "What feeling is intended, and how will you check it arrived?",
@@ -933,7 +944,8 @@
    "scenes": [
     "ppt",
     "ui",
-    "web"
+    "web",
+    "motion"
    ],
    "keywords": "immersion flow distraction attention",
    "ask": "What must vanish so attention stays on the work?",

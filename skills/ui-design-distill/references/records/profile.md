@@ -6,6 +6,11 @@ identity.name, sources and evidence. Collect only the scope supported by inputs.
 - context: actor(s), product objects, primary job, platform, input method and
   observed data ranges. Unknown roles stay unknown.
 - visual_rules: id/status/evidence_ids plus property/role/value/scope.
+- interaction_rules: optional id/status/evidence_ids plus value/scope for task,
+  state, identity, focus, navigation and recovery guidance. Keep temporal tracks
+  in the motion profile; cross-scene references are dependencies, not copied
+  canonical motion rules. Legacy profiles may retain mixed visual_rules; preserve
+  their original records when making a new explicitly mapped projection.
 - screens: id/status/evidence_ids, purpose and relevant structure.
 - components: id/status/evidence_ids, purpose, anatomy, variants and
   state_coverage (map state names to observed/not-inspected/not-applicable with

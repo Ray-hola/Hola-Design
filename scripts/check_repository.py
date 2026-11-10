@@ -67,7 +67,10 @@ def check():
             # Upstream catalogs contain explicit fictitious bad-path examples.
             if "vendor" not in relative.parts and re.search(r"/(?:Users|home)/[A-Za-z0-9_.-]+/", line):
                 errors.append(f"{relative}:{number}: machine-specific home path")
-        if relative.parts[0] in {"skills", "shared"} and re.search(r"[\u3400-\u9fff]", text):
+        # Bilingual README documentation is allowed; executable skill instructions
+        # and supporting references retain the English-only publication contract.
+        bilingual_readme = path.name in {"README.md", "README.zh-CN.md"}
+        if relative.parts[0] in {"skills", "shared"} and not bilingual_readme and re.search(r"[\u3400-\u9fff]", text):
             errors.append(f"{relative}: skill content must be English")
         if path.suffix == ".py":
             try:

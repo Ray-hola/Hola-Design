@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENES = ("ppt", "ui", "web")
+SCENES = ("ppt", "ui", "web", "motion")
 
 
 def digest(path):

@@ -1,6 +1,6 @@
 # Design principles: review questions
 
-Use only when relevant to the current brief. PPT, UI and web keep separate tasks and
+Use only when relevant to the current brief. PPT, UI, web and motion keep separate tasks and
 acceptance criteria. Do not run every entry as a completion quota.
 
 [principles.json](principles.json) holds short questions in this project's own words,
