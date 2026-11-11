@@ -445,8 +445,6 @@ def validate(journal, spec, profile=None, artifact_root=None):
             require(text(b.get("criterion")) and strings(b.get("references")), "Checked dimension needs a concrete benchmark and references: " + dim)
             require(status in {"passed", "failed", "skipped", "not_applicable"}, "Unknown check status")
             require(text(c.get("notes")), "Check needs explanatory notes")
-            if status == "not_applicable":
-                require(not coverage_tools.is_required(dimensions[dim], scope), "Required check cannot be not_applicable: " + dim)
             if status in {"passed", "failed"}:
                 evidence_refs(c, "Check " + dim)
             pair = (loop, dim)
@@ -468,6 +466,13 @@ def validate(journal, spec, profile=None, artifact_root=None):
             regressions = repair.get("regression_dimensions", [])
             require(strings(regressions) and all(any(c.get("dimension") == d and c.get("status") == "passed" for c in checks) for d in regressions), "Repair regressions must be rechecked and passed in the same round")
         latest[loop] = {c["dimension"]: c for c in checks if isinstance(c.get("dimension"), str)}
+    # Applicability belongs to the current claim. A later delivery may add
+    # capabilities that were absent when an earlier round was recorded. Keep
+    # those rounds intact, while rejecting a still-current required N/A check.
+    for (loop, dim), check in last_status.items():
+        if check.get("status") == "not_applicable":
+            definition = next(d for d in spec[loop] if d["id"] == dim)
+            require(not coverage_tools.is_required(definition, scope), "Required check cannot be not_applicable: " + dim)
     if "feedback" in latest:
         task = journal.get("transfer_task", {})
         if not isinstance(task, dict):

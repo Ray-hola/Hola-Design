@@ -33,6 +33,16 @@ affected observations to be inspected again, not merely rebound to the same ID.
 - `contexts`: relevant widths, states, pages, inputs or delivery environments.
 - `dimensions`: selected dimensions per loop. A whole-deliverable claim cannot
   silently drop the scene's required dimensions.
+- Mixed deliveries may declare `context_dimensions` before review. Key it by
+  every declared context, then every scoped loop. Each cell contains exactly
+  `{"dimensions": [...], "reason": "..."}`, naming a unique subset of that loop's
+  dimensions and explaining its applicability. Every scoped dimension must occur
+  somewhere. For example, interaction may apply to the operated editor and
+  temporal readability to its exported film. An empty list needs a reason and
+  has no plan items. Each nonempty cell still needs whole, detail and relation
+  review. Every plan item must fit its cell. Design integrity still covers every
+  context. The checklist governs required loops and checks across the delivery.
+  Omitting the map uses the full matrix.
 - Web responsive review also supplies `viewport_widths` and binds each context to
   its actual CSS viewport width.
 
@@ -43,6 +53,10 @@ Any listed delivery capability activates the requirement, in addition to fixed
 are errors. Local review remains explicitly local and cannot replace whole-task
 acceptance. Describe the applicable behaviors inside the criterion; the capability
 does not invent a focus, cancellation or audio feature the task does not have.
+When a later delivery adds capabilities, retain historical applicability decisions.
+The latest check for each loop/dimension must satisfy the current requirements;
+an old `not_applicable` does not invalidate a later actual review. A current
+`not_applicable` still fails, and prior findings still require attributed repair.
 
 Task kinds describe the requested outcome. Original work can update a task-local
 brief/profile; rebuilding existing knowledge can be MAINTAIN. A profile edit or
@@ -64,8 +78,8 @@ acceptance. Read both subjects and the declared task kind when reporting results
 
 Create `review_plan` items with id, loop, dimension, subjects, context,
 `level=whole|detail|relation`, `method=visual|measurement|interaction|file|semantic`,
-and criterion. Cover whole focus/path, critical details and relationships in each
-declared context and selected dimension. A general glance cannot replace inspecting
+and criterion. Cover every applicable dimension and the whole focus/path, critical
+details and relationships in each active loop/context. A general glance cannot replace inspecting
 subjects. Group meaningful objects; do not enumerate pixels.
 
 Separate independently executable branches such as blank-input rejection,

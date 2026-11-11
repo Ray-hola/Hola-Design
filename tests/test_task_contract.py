@@ -177,6 +177,41 @@ class TaskContract(unittest.TestCase):
             result = self.validate(tools, journal, profile)
             self.assertEqual(result["loop_exit"]["state"], "PASS", result)
 
+    def test_added_delivery_capabilities_do_not_rewrite_historical_applicability(self):
+        tools = load("motion")
+        historical, _ = whole_fixture(tools, self.root)
+        old_rounds = copy.deepcopy(historical["rounds"])
+        journal, profile = whole_fixture(tools, self.root,
+                                         capabilities=("interactive", "audiovisual"))
+        for row in old_rounds:
+            row["id"] = "historical-" + row["id"]
+        journal["rounds"] = old_rounds + journal["rounds"]
+        preserved = copy.deepcopy(old_rounds)
+        result = self.validate(tools, journal, profile)
+        self.assertEqual(result["loop_exit"]["state"], "PASS", result)
+        self.assertEqual(journal["rounds"][:len(old_rounds)], preserved)
+        # An old pass cannot excuse a current waiver of the new requirement.
+        current = journal["rounds"][-1]
+        next(c for c in current["checks"] if c["dimension"] == "interaction")["status"] = "not_applicable"
+        result = self.validate(tools, journal, profile)
+        self.assertTrue(any("cannot be not_applicable: interaction" in e for e in result["errors"]))
+        self.assertNotEqual(result["loop_exit"]["state"], "PASS")
+
+    def test_current_applicability_does_not_clear_an_unrepaired_finding(self):
+        tools = load("motion")
+        journal, profile = whole_fixture(tools, self.root, capabilities=("interactive",))
+        current = copy.deepcopy(journal["rounds"][-1])
+        failed = next(c for c in journal["rounds"][-1]["checks"] if c["dimension"] == "interaction")
+        failed.update(status="failed", finding={"id": "unresolved-input",
+            "diagnosis": "execution", "target": "design_output", "severity": "material",
+            "summary": "Synthetic failed real-input fixture"})
+        current["id"] = "unsupported-replacement"
+        journal["rounds"].append(current)
+        result = self.validate(tools, journal, profile)
+        self.assertTrue(any("cannot be cleared without an attributed repair" in e for e in result["errors"]))
+        self.assertEqual(result["loops"]["design"], "needs_repair")
+        self.assertNotEqual(result["loop_exit"]["state"], "PASS")
+
     def test_unknown_capability_or_checklist_condition_is_rejected(self):
         tools = load("motion")
         journal, profile = whole_fixture(tools, self.root)

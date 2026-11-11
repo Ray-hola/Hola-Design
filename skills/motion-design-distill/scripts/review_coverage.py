@@ -110,6 +110,47 @@ def objective_audit(journal, coverage):
             "meaning":"Original task completion, separate from a local LOOP PASS; declarations still need human scope/evidence review."}
 
 
+def dimensions_by_context(raw, contexts, dimensions, errors):
+    """Validate the optional context → loop map; missing cells never grant coverage."""
+    selected = {}
+    if not isinstance(raw, dict):
+        errors.append("context_dimensions must be an object keyed by declared contexts")
+        return selected
+    names = [name for name in contexts if isinstance(name, str)]
+    if set(raw) != set(names):
+        errors.append("context_dimensions must contain exactly the declared contexts")
+    assigned = {loop: set() for loop in dimensions}
+    for context in names:
+        row = raw.get(context)
+        if not isinstance(row, dict) or set(row) != set(dimensions):
+            errors.append(f"context_dimensions/{context} must contain exactly the declared loops")
+            continue
+        for loop, declared in dimensions.items():
+            cell = row[loop]
+            location = f"context_dimensions/{context}/{loop}"
+            if not isinstance(cell, dict) or set(cell) != {"dimensions", "reason"}:
+                errors.append(location + " needs dimensions and reason")
+                continue
+            if not isinstance(cell["reason"], str) or not cell["reason"].strip():
+                errors.append(location + " needs a nonempty reason")
+            active = cell["dimensions"]
+            if (not isinstance(declared, list) or not isinstance(active, list)
+                or any(not isinstance(d, str) or d not in declared for d in active)
+                or len(active) != len(set(active))):
+                errors.append(location + " needs a unique subset of the loop's scoped dimensions")
+                continue
+            if loop == "design" and "integrity" in declared and "integrity" not in active:
+                errors.append(location + ": design/integrity applies to every context")
+            selected[context, loop] = active
+            assigned[loop].update(active)
+    for loop, declared in dimensions.items():
+        if isinstance(declared, list):
+            for dim in declared:
+                if isinstance(dim, str) and dim not in assigned[loop]:
+                    errors.append(f"Scoped dimension has no applicable context: {loop}/{dim}")
+    return selected
+
+
 def audit(journal, spec, artifact_root=None):
     errors, gaps = [], []
     if journal.get("version") == 1:
@@ -176,10 +217,16 @@ def audit(journal, spec, artifact_root=None):
     plan, revisions = table("review_plan"), table("revisions")
     subjects = scope.get("subjects", []) if isinstance(scope.get("subjects"), list) else []
     contexts = scope.get("contexts", []) if isinstance(scope.get("contexts"), list) else []
+    applicable = None
+    if "context_dimensions" in scope:
+        applicable = dimensions_by_context(scope["context_dimensions"], contexts, dimensions, errors)
     for pid, item in plan.items():
         if not strings(item.get("subjects")) or any(x not in subjects for x in item.get("subjects", [])):errors.append(pid + ": unknown/missing subjects")
         if item.get("context") not in contexts:errors.append(pid + ": unknown context")
         if item.get("loop") not in dimensions or item.get("dimension") not in dimensions.get(item.get("loop"), []):errors.append(pid + ": dimension outside declared scope")
+        if applicable is not None and text(item.get("context")) and text(item.get("loop")):
+            if item.get("dimension") not in applicable.get((item["context"], item["loop"]), []):
+                errors.append(pid + ": dimension outside declared context_dimensions")
         if item.get("method") not in METHODS or item.get("level") not in LEVELS:errors.append(pid + ": declare method and whole/detail/relation level")
         if (item.get("loop") == "design" and item.get("dimension") in VISUAL_DIMENSIONS
             and (assessment_contract != 1 or item.get("claim_kind") == "design")
@@ -194,12 +241,17 @@ def audit(journal, spec, artifact_root=None):
     for loop, dims in dimensions.items():
         if not isinstance(dims, list):continue
         for context in contexts:
+            active = dims
+            if applicable is not None:
+                active = applicable.get((context, loop), []) if text(context) else []
+                if not active:
+                    continue
             rows = [p for p in plan.values() if p.get("loop") == loop and p.get("context") == context]
-            for dim in dims:
+            for dim in active:
                 if not any(p.get("dimension") == dim for p in rows):gaps.append(f"Unplanned dimension/context: {loop}/{dim}/{context}")
             for level in LEVELS:
                 if not any(p.get("level") == level for p in rows):gaps.append(f"Unplanned {level} review: {loop}/{context}")
-                if loop == "design" and any(d in VISUAL_DIMENSIONS or d == "responsive" for d in dims):
+                if loop == "design" and any(d in VISUAL_DIMENSIONS or d == "responsive" for d in active):
                     if not any(p.get("level") == level and p.get("method") == "visual" for p in rows):gaps.append(f"No actual visual {level} pass planned: {context}")
             for subject in subjects:
                 if not any(subject in p.get("subjects", []) and p.get("level") != "whole" for p in rows):gaps.append(f"Subject only glanced at or unplanned: {subject}/{context}")
