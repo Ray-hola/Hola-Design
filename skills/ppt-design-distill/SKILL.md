@@ -68,6 +68,15 @@ Use known audience, purpose, live-talk/self-read/remote mode, canvas and deliver
 format. State reasonable assumptions; ask only if the choice changes the task.
 Honor a narrow style-only request without forcing narrative reconstruction.
 
+## ImageGen-first production
+
+For new or redesigned slides, use ImageGen to compose each complete slide with
+its text, graphics and layout. Use a browser-rendered HTML composition only when
+ImageGen is unavailable. Show the rendered slides, revise them from user feedback,
+and start editable reconstruction only after the user approves the exact input
+revision. Follow [PPT production](references/toolkit/ppt-production.md) for visual
+review and the handoff to PowerPoint.
+
 ## 2. Collect evidence
 
 Read [extraction.md](references/scene/extraction.md) for the input path. PPTX has a

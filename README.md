@@ -80,6 +80,10 @@ A useful distillation explains what the reference helps someone do, which relati
 
 Route by the future task, not the file extension: a browser-based editor is product UI; a public product landing page is web design.
 
+For a new deck, the [PPT production workflow](skills/ppt-design-distill/references/toolkit/ppt-production.md)
+uses full-slide ImageGen drafts, incorporates user feedback, and starts editable
+PowerPoint reconstruction once the user approves the rendered revision.
+
 UI separates [visual responsibility](skills/ui-design-distill/references/scene/visual-design.md)
 from [interaction and UX responsibility](skills/ui-design-distill/references/scene/interaction-design.md).
 UX includes tasks, navigation, state truth, errors, recovery and focus even when

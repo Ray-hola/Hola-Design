@@ -28,8 +28,8 @@ unless source fidelity or source learning is in scope.
 | 1. Establish scope | Read `references/coverage.json`, `references/profile.json` and `references/intent.json` | Known rules, uncertainty and inspected scope; keep source intent separate from the new brief |
 | 2. Choose relationships | Read `references/patterns.md`, `references/decisions.json` and relevant `references/evidence.md` | Applicable rule IDs, conditions, exceptions and a reasoned alternative |
 | 3. Choose expression | Read `references/typefaces.json`, `references/design_cases.json` and `references/method/type-and-creative.md` | Intentional glyph character, hierarchy, layout and baseline/variant comparisons |
-| 4. Build and inspect | Use the user's available tools and actual content | Rendered artifact and executed behavior within the brief |
-| 5. Review and repair | Follow the execution contract | Current evidence for whole/detail/relations and integrity across actual contexts |
+| 4. Review the slide visuals | Generate each complete slide with ImageGen. Use HTML only if ImageGen is unavailable. Show the renders and iterate on user feedback. Follow `references/toolkit/ppt-production.md` | Exact revision and page scope approved by the user before PowerPoint conversion |
+| 5. Build, verify and repair | For an editable deck, reconstruct the approved revision using `references/toolkit/image-to-editable-ppt.md`. Follow the execution contract for review and repair | Actual exported render and object-level editability evidence for the confirmed scope |
 | 6. Transfer / exit | Test reuse or a demonstrated rule defect; run `finish` | Scoped state, unresolved gaps, evaluator and source access |
 
 Choose page types for the actual message, content capacity and viewing mode; do not invent content to fill a layout.

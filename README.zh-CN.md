@@ -76,6 +76,8 @@ cd Hola-Design
 
 根据未来任务分类，而不是根据扩展名：浏览器里的编辑器属于产品 UI，公开的产品落地页属于网页设计。
 
+[PPT 制作流程](skills/ppt-design-distill/references/toolkit/ppt-production.md)先用 ImageGen 生成整页草稿，根据用户反馈迭代，再从用户确认的版本重建可编辑 PowerPoint。
+
 UI 内分开[视觉职责](skills/ui-design-distill/references/scene/visual-design.md)与
 [交互及 UX 职责](skills/ui-design-distill/references/scene/interaction-design.md)。
 UX 包含任务、导航、状态真实性、错误恢复和焦点，即使完全没有动画也成立。
